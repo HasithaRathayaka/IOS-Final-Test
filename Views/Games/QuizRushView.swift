@@ -54,15 +54,34 @@ struct QuizRushView: View {
                                     Button(action: {
                                         viewModel.submitAnswer(answer)
                                     }) {
-                                        Text(answer)
-                                            .font(.headline)
-                                            .foregroundColor(.white)
-                                            .padding()
-                                            .frame(maxWidth: .infinity)
-                                            .background(Color.purple.opacity(0.8))
-                                            .cornerRadius(12)
-                                            .shadow(color: .purple.opacity(0.3), radius: 5)
+                                        HStack {
+                                            Text(answer)
+                                                .font(.headline)
+                                                .foregroundColor(.white)
+                                                .multilineTextAlignment(.leading)
+                                            
+                                            Spacer()
+                                            
+                                            if let selected = viewModel.selectedAnswer {
+                                                if answer == currentQuestion.correctAnswer {
+                                                    Image(systemName: "checkmark.circle.fill")
+                                                        .font(.title3)
+                                                        .foregroundColor(.white)
+                                                } else if answer == selected {
+                                                    Image(systemName: "xmark.circle.fill")
+                                                        .font(.title3)
+                                                        .foregroundColor(.white)
+                                                }
+                                            }
+                                        }
+                                        .padding()
+                                        .frame(maxWidth: .infinity)
+                                        .background(answerBackgroundColor(for: answer, currentQuestion: currentQuestion))
+                                        .cornerRadius(12)
+                                        .shadow(color: answerShadowColor(for: answer, currentQuestion: currentQuestion), radius: viewModel.selectedAnswer != nil ? 8 : 4)
+                                        .animation(.easeInOut(duration: 0.25), value: viewModel.selectedAnswer)
                                     }
+                                    .disabled(viewModel.isAnsweringBlocked)
                                     .padding(.horizontal)
                                 }
                             }
@@ -87,6 +106,33 @@ struct QuizRushView: View {
         .navigationBarBackButtonHidden(!viewModel.isGameOver && !viewModel.isLoading)
         .onAppear {
             viewModel.fetchQuestions()
+        }
+    }
+    
+    private func answerBackgroundColor(for answer: String, currentQuestion: TriviaQuestion) -> Color {
+        guard let selected = viewModel.selectedAnswer else {
+            return Color.purple.opacity(0.8)
+        }
+        
+        if answer == currentQuestion.correctAnswer {
+            return Color.green
+        } else if answer == selected {
+            return Color.red
+        } else {
+            return Color.gray.opacity(0.25)
+        }
+    }
+    
+    private func answerShadowColor(for answer: String, currentQuestion: TriviaQuestion) -> Color {
+        guard let selected = viewModel.selectedAnswer else {
+            return Color.purple.opacity(0.3)
+        }
+        if answer == currentQuestion.correctAnswer {
+            return Color.green.opacity(0.7)
+        } else if answer == selected {
+            return Color.red.opacity(0.7)
+        } else {
+            return Color.clear
         }
     }
 }

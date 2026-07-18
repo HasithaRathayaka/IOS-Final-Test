@@ -41,6 +41,8 @@ class QuizRushVM: ObservableObject {
     @Published var score = 0
     @Published var isLoading = true
     @Published var isGameOver = false
+    @Published var selectedAnswer: String? = nil
+    @Published var isAnsweringBlocked = false
     
     private var cancellables = Set<AnyCancellable>()
     
@@ -49,6 +51,8 @@ class QuizRushVM: ObservableObject {
         isGameOver = false
         currentQuestionIndex = 0
         score = 0
+        selectedAnswer = nil
+        isAnsweringBlocked = false
         
         guard let url = URL(string: "https://opentdb.com/api.php?amount=10&type=multiple") else {
             self.loadOfflineBackupQuestions()
@@ -86,14 +90,26 @@ class QuizRushVM: ObservableObject {
     }
     
     func submitAnswer(_ answer: String) {
-        if answer == questions[currentQuestionIndex].correctAnswer {
+        guard !isAnsweringBlocked, currentQuestionIndex < questions.count else { return }
+        
+        isAnsweringBlocked = true
+        selectedAnswer = answer
+        
+        let currentQuestion = questions[currentQuestionIndex]
+        if answer == currentQuestion.correctAnswer {
             score += 10
         }
         
-        if currentQuestionIndex + 1 < questions.count {
-            currentQuestionIndex += 1
-        } else {
-            isGameOver = true
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { [weak self] in
+            guard let self = self else { return }
+            self.selectedAnswer = nil
+            self.isAnsweringBlocked = false
+            
+            if self.currentQuestionIndex + 1 < self.questions.count {
+                self.currentQuestionIndex += 1
+            } else {
+                self.isGameOver = true
+            }
         }
     }
     
