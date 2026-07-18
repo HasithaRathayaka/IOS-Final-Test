@@ -5,20 +5,16 @@ import Combine
 class TapFrenzyVM: ObservableObject {
     @Published var score: Int = 0
     @Published var timeRemaining: Double = 10.0
-    @Published var initialDuration: Double = 10.0
     @Published var isGameActive: Bool = false
     @Published var isGameOver: Bool = false
     @Published var targetPositionX: Double = 0.5
     @Published var targetPositionY: Double = 0.5
-    @Published var difficulty: DifficultyMode = .medium
     
     private var timerCancellable: AnyCancellable?
     
-    func startGame(difficulty: DifficultyMode = .medium) {
-        self.difficulty = difficulty
+    func startGame() {
         score = 0
-        initialDuration = difficulty.tapFrenzyDuration
-        timeRemaining = initialDuration
+        timeRemaining = 10.0
         isGameOver = false
         isGameActive = true
         resetTargetPosition()
@@ -40,8 +36,7 @@ class TapFrenzyVM: ObservableObject {
         if timeRemaining > 0.1 {
             timeRemaining -= 0.1
             
-            let interval = difficulty.tapFrenzyRelocateInterval
-            if Int((timeRemaining * 10).rounded()) % interval == 0 {
+            if Int(timeRemaining * 10) % 15 == 0 {
                 resetTargetPosition()
             }
         } else {

@@ -1,4 +1,4 @@
-# GameHub 🎮
+# ArcadeDash 🎮
 
 A premium, native iOS arcade platform built with **SwiftUI** and **Combine** using the **MVVM** architecture pattern.
 

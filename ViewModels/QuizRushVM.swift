@@ -2,18 +2,36 @@ import Foundation
 import SwiftUI
 import Combine
 
-struct TriviaQuestion: Identifiable {
+struct TriviaQuestion: Codable, Identifiable {
     var id = UUID()
     let question: String
     let correctAnswer: String
     let incorrectAnswers: [String]
-    let answers: [String]
+    let allAnswers: [String]
     
-    init(question: String, correctAnswer: String, incorrectAnswers: [String]) {
+    enum CodingKeys: String, CodingKey {
+        case question, correctAnswer, incorrectAnswers, allAnswers
+    }
+    
+    init(question: String, correctAnswer: String, incorrectAnswers: [String], allAnswers: [String]? = nil) {
+        self.id = UUID()
         self.question = question
         self.correctAnswer = correctAnswer
         self.incorrectAnswers = incorrectAnswers
-        self.answers = (incorrectAnswers + [correctAnswer]).shuffled()
+        self.allAnswers = allAnswers ?? (incorrectAnswers + [correctAnswer]).shuffled()
+    }
+    
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.id = UUID()
+        self.question = try container.decode(String.self, forKey: .question)
+        self.correctAnswer = try container.decode(String.self, forKey: .correctAnswer)
+        self.incorrectAnswers = try container.decode([String].self, forKey: .incorrectAnswers)
+        if let decodedAnswers = try? container.decode([String].self, forKey: .allAnswers) {
+            self.allAnswers = decodedAnswers
+        } else {
+            self.allAnswers = (self.incorrectAnswers + [self.correctAnswer]).shuffled()
+        }
     }
 }
 
@@ -23,46 +41,40 @@ class QuizRushVM: ObservableObject {
     @Published var score = 0
     @Published var isLoading = true
     @Published var isGameOver = false
-    @Published var selectedAnswer: String? = nil
-    @Published var isAnswered = false
-    @Published var difficulty: DifficultyMode = .medium
     
     private var cancellables = Set<AnyCancellable>()
     
-    func fetchQuestions(difficulty: DifficultyMode = .medium) {
-        self.difficulty = difficulty
+    func fetchQuestions() {
         isLoading = true
         isGameOver = false
         currentQuestionIndex = 0
         score = 0
-        selectedAnswer = nil
-        isAnswered = false
         
         guard let url = URL(string: "https://opentdb.com/api.php?amount=10&type=multiple") else {
             self.loadOfflineBackupQuestions()
             return
         }
         
-        var request = URLRequest(url: url)
-        request.timeoutInterval = 3.0
-        
-        URLSession.shared.dataTaskPublisher(for: request)
+        URLSession.shared.dataTaskPublisher(for: url)
+            .timeout(3.5, scheduler: DispatchQueue.global(qos: .userInitiated))
             .map { $0.data }
             .decode(type: OpenTDBResponse.self, decoder: JSONDecoder())
-            .receive(on: DispatchQueue.main)
-            .sink(receiveCompletion: { [weak self] completion in
-                if case .failure = completion {
-                    // Safe Offline Fallback execution if network is blocked or dead
-                    self?.loadOfflineBackupQuestions()
-                }
-            }, receiveValue: { [weak self] response in
-                let mapped = response.results.map { res in
+            .map { response in
+                response.results.map { res in
                     TriviaQuestion(
                         question: res.question.htmlDecoded,
                         correctAnswer: res.correct_answer.htmlDecoded,
                         incorrectAnswers: res.incorrect_answers.map { $0.htmlDecoded }
                     )
                 }
+            }
+            .receive(on: DispatchQueue.main)
+            .sink(receiveCompletion: { [weak self] completion in
+                if case .failure = completion {
+                    // Safe Offline Fallback execution if network is blocked or dead
+                    self?.loadOfflineBackupQuestions()
+                }
+            }, receiveValue: { [weak self] mapped in
                 if mapped.isEmpty {
                     self?.loadOfflineBackupQuestions()
                 } else {
@@ -74,25 +86,14 @@ class QuizRushVM: ObservableObject {
     }
     
     func submitAnswer(_ answer: String) {
-        guard !isAnswered else { return }
-        
-        selectedAnswer = answer
-        isAnswered = true
-        
         if answer == questions[currentQuestionIndex].correctAnswer {
-            score += difficulty.quizRushPointsPerQuestion
+            score += 10
         }
         
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [weak self] in
-            guard let self = self else { return }
-            self.selectedAnswer = nil
-            self.isAnswered = false
-            
-            if self.currentQuestionIndex + 1 < self.questions.count {
-                self.currentQuestionIndex += 1
-            } else {
-                self.isGameOver = true
-            }
+        if currentQuestionIndex + 1 < questions.count {
+            currentQuestionIndex += 1
+        } else {
+            isGameOver = true
         }
     }
     
@@ -104,11 +105,11 @@ class QuizRushVM: ObservableObject {
                 TriviaQuestion(question: "Which framework is used to design declarative layouts natively in modern iOS?", correctAnswer: "SwiftUI", incorrectAnswers: ["UIKit", "Storyboard", "Flutter"]),
                 TriviaQuestion(question: "What property wrapper is used to persist basic data in local storage natively?", correctAnswer: "@AppStorage", incorrectAnswers: ["@State", "@Published", "@Binding"]),
                 TriviaQuestion(question: "What is the primary programming language used for modern Android development?", correctAnswer: "Kotlin", incorrectAnswers: ["Java", "Swift", "C#"]),
-                TriviaQuestion(question: "What is the highest score possible in a single game of 10-pin bowling?", correctAnswer: "300", incorrectAnswers: ["200", "250", "400"]),
-                TriviaQuestion(question: "Which gas do plants absorb from the atmosphere for photosynthesis?", correctAnswer: "Carbon Dioxide", incorrectAnswers: ["Oxygen", "Nitrogen", "Hydrogen"]),
-                TriviaQuestion(question: "What is the largest planet in our Solar System?", correctAnswer: "Jupiter", incorrectAnswers: ["Saturn", "Neptune", "Earth"]),
-                TriviaQuestion(question: "How many bits are in a single byte?", correctAnswer: "8", incorrectAnswers: ["4", "16", "32"]),
-                TriviaQuestion(question: "Which gaming console was released by Sony in 1994?", correctAnswer: "PlayStation", incorrectAnswers: ["Xbox", "Nintendo 64", "Dreamcast"])
+                TriviaQuestion(question: "Which tool is used for dependency management and project building in iOS?", correctAnswer: "Swift Package Manager", incorrectAnswers: ["CocoaPods", "Carthage", "Gradle"]),
+                TriviaQuestion(question: "What does API stand for in software engineering?", correctAnswer: "Application Programming Interface", incorrectAnswers: ["Automated Program Integration", "Applied Protocol Identifier", "Array Process Instruction"]),
+                TriviaQuestion(question: "Which version control system is most widely used in software development?", correctAnswer: "Git", incorrectAnswers: ["SVN", "Mercurial", "Perforce"]),
+                TriviaQuestion(question: "What database language is standard for relational database management?", correctAnswer: "SQL", incorrectAnswers: ["HTML", "NoSQL", "JSON"]),
+                TriviaQuestion(question: "What is the official IDE for Apple app development?", correctAnswer: "Xcode", incorrectAnswers: ["Android Studio", "VS Code", "Eclipse"])
             ].shuffled()
             self.isLoading = false
         }
@@ -128,42 +129,68 @@ struct OpenTDBResult: Codable {
 
 extension String {
     var htmlDecoded: String {
-        var text = self
-        text = text.replacingOccurrences(of: "&quot;", with: "\"")
-        text = text.replacingOccurrences(of: "&#039;", with: "'")
-        text = text.replacingOccurrences(of: "&amp;", with: "&")
-        text = text.replacingOccurrences(of: "&lt;", with: "<")
-        text = text.replacingOccurrences(of: "&gt;", with: ">")
-        text = text.replacingOccurrences(of: "&deg;", with: "°")
-        text = text.replacingOccurrences(of: "&nbsp;", with: " ")
-        text = text.replacingOccurrences(of: "&eacute;", with: "é")
-        text = text.replacingOccurrences(of: "&rsquo;", with: "’")
-        text = text.replacingOccurrences(of: "&lsquo;", with: "‘")
-        text = text.replacingOccurrences(of: "&ldquo;", with: "“")
-        text = text.replacingOccurrences(of: "&rdquo;", with: "”")
-        text = text.replacingOccurrences(of: "&hellip;", with: "…")
+        guard self.contains("&") else { return self }
         
-        if text.contains("&#") {
+        var result = self
+        let htmlEntities: [(String, String)] = [
+            ("&quot;", "\""),
+            ("&#039;", "'"),
+            ("&apos;", "'"),
+            ("&amp;", "&"),
+            ("&lt;", "<"),
+            ("&gt;", ">"),
+            ("&nbsp;", " "),
+            ("&eacute;", "é"),
+            ("&Eacute;", "É"),
+            ("&ntilde;", "ñ"),
+            ("&deg;", "°"),
+            ("&hellip;", "…"),
+            ("&mdash;", "—"),
+            ("&ndash;", "–"),
+            ("&rdquo;", "”"),
+            ("&ldquo;", "“"),
+            ("&rsquo;", "’"),
+            ("&lsquo;", "‘"),
+            ("&Aacute;", "Á"),
+            ("&aacute;", "á"),
+            ("&Iacute;", "Í"),
+            ("&iacute;", "í"),
+            ("&Oacute;", "Ó"),
+            ("&oacute;", "ó"),
+            ("&Uacute;", "Ú"),
+            ("&uacute;", "ú"),
+            ("&uuml;", "ü"),
+            ("&Uuml;", "Ü")
+        ]
+        
+        for (entity, value) in htmlEntities {
+            if result.contains(entity) {
+                result = result.replacingOccurrences(of: entity, with: value)
+            }
+        }
+        
+        if result.contains("&#") {
             let regex = try? NSRegularExpression(pattern: "&#(x?[0-9a-fA-F]+);", options: [])
-            let nsText = text as NSString
-            let matches = regex?.matches(in: text, options: [], range: NSRange(location: 0, length: nsText.length)) ?? []
-            for match in matches.reversed() {
-                let entityRange = match.range
-                let codeRange = match.range(at: 1)
-                let codeStr = nsText.substring(with: codeRange)
-                var codePoint: UInt32?
-                if codeStr.hasPrefix("x") || codeStr.hasPrefix("X") {
-                    codePoint = UInt32(codeStr.dropFirst(), radix: 16)
-                } else {
-                    codePoint = UInt32(codeStr, radix: 10)
-                }
-                if let cp = codePoint, let scalar = UnicodeScalar(cp) {
-                    let charStr = String(scalar)
-                    let fullEntity = nsText.substring(with: entityRange)
-                    text = text.replacingOccurrences(of: fullEntity, with: charStr)
+            if let regex = regex {
+                let matches = regex.matches(in: result, options: [], range: NSRange(location: 0, length: result.utf16.count))
+                for match in matches.reversed() {
+                    guard let range = Range(match.range, in: result),
+                          let numRange = Range(match.range(at: 1), in: result) else { continue }
+                    let codeStr = String(result[numRange])
+                    let codePoint: UInt32?
+                    if codeStr.lowercased().hasPrefix("x") {
+                        codePoint = UInt32(codeStr.dropFirst(), radix: 16)
+                    } else {
+                        codePoint = UInt32(codeStr, radix: 10)
+                    }
+                    if let cp = codePoint, let scalar = UnicodeScalar(cp) {
+                        result.replaceSubrange(range, with: String(Character(scalar)))
+                    }
                 }
             }
         }
-        return text
+        
+        return result
     }
 }
+

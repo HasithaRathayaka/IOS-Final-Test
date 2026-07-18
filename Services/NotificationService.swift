@@ -32,7 +32,7 @@ class NotificationService: ObservableObject {
         let components = calendar.dateComponents([.hour, .minute], from: date)
         
         let content = UNMutableNotificationContent()
-        content.title = "🕹️ GameHub Daily Challenge!"
+        content.title = "🕹️ Arcade Dash Daily Challenge!"
         content.body = "Time to set a new personal best score milestone. Beat your score records now!"
         content.sound = .default
         

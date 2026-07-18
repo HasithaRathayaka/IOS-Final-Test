@@ -8,7 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		E7B27D363000BC9D00CABA2D /* ResultView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7B27D2D3000BC9D00CABA2D /* ResultView.swift */; };
-		E7B27D373000BC9D00CABA2D /* GameHubApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7B27D193000BC9D00CABA2D /* GameHubApp.swift */; };
+		E7B27D373000BC9D00CABA2D /* PlayHubApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7B27D193000BC9D00CABA2D /* PlayHubApp.swift */; };
 		E7B27D383000BC9D00CABA2D /* MapTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7B27D313000BC9D00CABA2D /* MapTab.swift */; };
 		E7B27D393000BC9D00CABA2D /* GameMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7B27D1D3000BC9D00CABA2D /* GameMode.swift */; };
 		E7B27D3A3000BC9D00CABA2D /* QuizRushView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7B27D2A3000BC9D00CABA2D /* QuizRushView.swift */; };
@@ -29,16 +29,12 @@
 		E7B27D493000BC9D00CABA2D /* ScoreBadge.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7B27D2E3000BC9D00CABA2D /* ScoreBadge.swift */; };
 		E7B27D4A3000BC9D00CABA2D /* TapFrenzyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7B27D2B3000BC9D00CABA2D /* TapFrenzyView.swift */; };
 		E7B27D4C3000E40700CABA2D /* DailyChallengeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7B27D4B3000E3FD00CABA2D /* DailyChallengeView.swift */; };
-		E7B27D503000E50000CABA2D /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7B27D4F3000E50000CABA2D /* AppSettings.swift */; };
-		E7B27D523000E60000CABA2D /* DailyChallenge.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7B27D513000E60000CABA2D /* DailyChallenge.swift */; };
-		E7B27D543000E70000CABA2D /* CustomTabBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7B27D533000E70000CABA2D /* CustomTabBar.swift */; };
-		E7B27D563000E70000CABA2D /* GameCenterRowCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7B27D553000E70000CABA2D /* GameCenterRowCard.swift */; };
-		E7B27D583000E70000CABA2D /* GameCenterGradientCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7B27D573000E70000CABA2D /* GameCenterGradientCard.swift */; };
+		E7B27D4E3000E40700CABA2D /* DailyChallengeManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7B27D4D3000E3FD00CABA2D /* DailyChallengeManager.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		E7B27D0B3000BC3800CABA2D /* GameHub.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GameHub.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		E7B27D193000BC9D00CABA2D /* GameHubApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameHubApp.swift; sourceTree = "<group>"; };
+		E7B27D0B3000BC3800CABA2D /* ArcadeDash.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ArcadeDash.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		E7B27D193000BC9D00CABA2D /* PlayHubApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayHubApp.swift; sourceTree = "<group>"; };
 		E7B27D1B3000BC9D00CABA2D /* Card.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Card.swift; sourceTree = "<group>"; };
 		E7B27D1C3000BC9D00CABA2D /* GameLevel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameLevel.swift; sourceTree = "<group>"; };
 		E7B27D1D3000BC9D00CABA2D /* GameMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameMode.swift; sourceTree = "<group>"; };
@@ -60,11 +56,6 @@
 		E7B27D323000BC9D00CABA2D /* SettingsTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsTab.swift; sourceTree = "<group>"; };
 		E7B27D333000BC9D00CABA2D /* StatsTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsTab.swift; sourceTree = "<group>"; };
 		E7B27D4B3000E3FD00CABA2D /* DailyChallengeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyChallengeView.swift; sourceTree = "<group>"; };
-		E7B27D4F3000E50000CABA2D /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
-		E7B27D513000E60000CABA2D /* DailyChallenge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyChallenge.swift; sourceTree = "<group>"; };
-		E7B27D533000E70000CABA2D /* CustomTabBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomTabBar.swift; sourceTree = "<group>"; };
-		E7B27D553000E70000CABA2D /* GameCenterRowCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameCenterRowCard.swift; sourceTree = "<group>"; };
-		E7B27D573000E70000CABA2D /* GameCenterGradientCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameCenterGradientCard.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -93,7 +84,7 @@
 		E7B27D0C3000BC3800CABA2D /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				E7B27D0B3000BC3800CABA2D /* GameHub.app */,
+				E7B27D0B3000BC3800CABA2D /* ArcadeDash.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -101,7 +92,7 @@
 		E7B27D1A3000BC9D00CABA2D /* App */ = {
 			isa = PBXGroup;
 			children = (
-				E7B27D193000BC9D00CABA2D /* GameHubApp.swift */,
+				E7B27D193000BC9D00CABA2D /* PlayHubApp.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -114,8 +105,7 @@
 				E7B27D1D3000BC9D00CABA2D /* GameMode.swift */,
 				E7B27D1E3000BC9D00CABA2D /* GameSession.swift */,
 				E7B27D1F3000BC9D00CABA2D /* TriviaQuestion.swift */,
-				E7B27D4F3000E50000CABA2D /* AppSettings.swift */,
-				E7B27D513000E60000CABA2D /* DailyChallenge.swift */,
+				E7B27D4D3000E3FD00CABA2D /* DailyChallengeManager.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -155,9 +145,6 @@
 			children = (
 				E7B27D2D3000BC9D00CABA2D /* ResultView.swift */,
 				E7B27D2E3000BC9D00CABA2D /* ScoreBadge.swift */,
-				E7B27D533000E70000CABA2D /* CustomTabBar.swift */,
-				E7B27D553000E70000CABA2D /* GameCenterRowCard.swift */,
-				E7B27D573000E70000CABA2D /* GameCenterGradientCard.swift */,
 			);
 			path = Shared;
 			sourceTree = "<group>";
@@ -187,9 +174,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		E7B27D0A3000BC3800CABA2D /* GameHub */ = {
+		E7B27D0A3000BC3800CABA2D /* ArcadeDash */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = E7B27D163000BC3900CABA2D /* Build configuration list for PBXNativeTarget "GameHub" */;
+			buildConfigurationList = E7B27D163000BC3900CABA2D /* Build configuration list for PBXNativeTarget "ArcadeDash" */;
 			buildPhases = (
 				E7B27D073000BC3800CABA2D /* Sources */,
 				E7B27D083000BC3800CABA2D /* Frameworks */,
@@ -199,11 +186,11 @@
 			);
 			dependencies = (
 			);
-			name = GameHub;
+			name = ArcadeDash;
 			packageProductDependencies = (
 			);
-			productName = GameHub;
-			productReference = E7B27D0B3000BC3800CABA2D /* GameHub.app */;
+			productName = ArcadeDash;
+			productReference = E7B27D0B3000BC3800CABA2D /* ArcadeDash.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -221,7 +208,7 @@
 					};
 				};
 			};
-			buildConfigurationList = E7B27D063000BC3800CABA2D /* Build configuration list for PBXProject "GameHub" */;
+			buildConfigurationList = E7B27D063000BC3800CABA2D /* Build configuration list for PBXProject "ArcadeDash" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -235,7 +222,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				E7B27D0A3000BC3800CABA2D /* GameHub */,
+				E7B27D0A3000BC3800CABA2D /* ArcadeDash */,
 			);
 		};
 /* End PBXProject section */
@@ -256,7 +243,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				E7B27D363000BC9D00CABA2D /* ResultView.swift in Sources */,
-				E7B27D373000BC9D00CABA2D /* GameHubApp.swift in Sources */,
+				E7B27D373000BC9D00CABA2D /* PlayHubApp.swift in Sources */,
 				E7B27D383000BC9D00CABA2D /* MapTab.swift in Sources */,
 				E7B27D393000BC9D00CABA2D /* GameMode.swift in Sources */,
 				E7B27D3A3000BC9D00CABA2D /* QuizRushView.swift in Sources */,
@@ -277,11 +264,7 @@
 				E7B27D483000BC9D00CABA2D /* GameSession.swift in Sources */,
 				E7B27D493000BC9D00CABA2D /* ScoreBadge.swift in Sources */,
 				E7B27D4A3000BC9D00CABA2D /* TapFrenzyView.swift in Sources */,
-				E7B27D503000E50000CABA2D /* AppSettings.swift in Sources */,
-				E7B27D523000E60000CABA2D /* DailyChallenge.swift in Sources */,
-				E7B27D543000E70000CABA2D /* CustomTabBar.swift in Sources */,
-				E7B27D563000E70000CABA2D /* GameCenterRowCard.swift in Sources */,
-				E7B27D583000E70000CABA2D /* GameCenterGradientCard.swift in Sources */,
+				E7B27D4E3000E40700CABA2D /* DailyChallengeManager.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -426,7 +409,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = test.GameHub;
+				PRODUCT_BUNDLE_IDENTIFIER = test.ArcadeDash;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -457,7 +440,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = test.GameHub;
+				PRODUCT_BUNDLE_IDENTIFIER = test.ArcadeDash;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -472,7 +455,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		E7B27D063000BC3800CABA2D /* Build configuration list for PBXProject "GameHub" */ = {
+		E7B27D063000BC3800CABA2D /* Build configuration list for PBXProject "ArcadeDash" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				E7B27D143000BC3900CABA2D /* Debug */,
@@ -481,7 +464,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		E7B27D163000BC3900CABA2D /* Build configuration list for PBXNativeTarget "GameHub" */ = {
+		E7B27D163000BC3900CABA2D /* Build configuration list for PBXNativeTarget "ArcadeDash" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				E7B27D173000BC3900CABA2D /* Debug */,

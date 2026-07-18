@@ -2,230 +2,213 @@ import SwiftUI
 
 struct HomeTab: View {
     @EnvironmentObject var statsVM: StatsVM
-    @EnvironmentObject var appSettings: AppSettings
-    @EnvironmentObject var dailyManager: DailyChallengeManager
-    @Environment(\.colorScheme) var colorScheme
+    @ObservedObject var dailyManager = DailyChallengeManager.shared
     
     var body: some View {
-        let challenge = dailyManager.currentChallenge
+        let challenge = dailyManager.todayChallenge
+        let isCompleted = dailyManager.isTodayCompleted
         
         NavigationStack {
             ZStack {
-                Color(red: 0.04, green: 0.05, blue: 0.12).ignoresSafeArea()
-                
-                // Background subtle ambient wave glow
+
+                Color(red: 0.04, green: 0.05, blue: 0.11).ignoresSafeArea()
+
                 VStack {
                     Circle()
-                        .fill(Color(red: 0.45, green: 0.25, blue: 0.90).opacity(0.12))
-                        .frame(width: 380, height: 380)
-                        .blur(radius: 80)
-                        .offset(y: -120)
+                        .fill(Color.purple.opacity(0.08))
+                        .frame(width: 350, height: 350)
+                        .blur(radius: 70)
+                        .offset(y: -100)
                     Spacer()
                 }
                 .ignoresSafeArea()
                 
                 ScrollView(showsIndicators: false) {
-                    VStack(spacing: 20) {
-                        
+                    VStack(spacing: 24) {
+                
                         // Header Section
-                        VStack(spacing: 6) {
-                            ZStack {
-                                Circle()
-                                    .fill(Color(red: 0.45, green: 0.25, blue: 0.90).opacity(0.25))
-                                    .frame(width: 48, height: 48)
-                                    .blur(radius: 6)
-                                
-                                Image(systemName: "gamecontroller.fill")
-                                    .font(.system(size: 28))
-                                    .foregroundStyle(
-                                        LinearGradient(
-                                            colors: [Color(red: 0.4, green: 0.6, blue: 1.0), Color(red: 0.55, green: 0.35, blue: 0.95)],
-                                            startPoint: .topLeading,
-                                            endPoint: .bottomTrailing
-                                        )
-                                    )
-                            }
+                        VStack(spacing: 8) {
+                            Image(systemName: "gamecontroller.fill")
+                                .font(.system(size: 32))
+                                .foregroundStyle(
+                                    LinearGradient(colors: [Color.blue, Color.purple], startPoint: .topLeading, endPoint: .bottomTrailing)
+                                )
+                                .shadow(color: .purple.opacity(0.5), radius: 10)
                             
                             HStack(spacing: 6) {
                                 Text("GAME")
-                                    .font(.system(size: 24, weight: .black))
+                                    .font(.system(size: 28, weight: .black))
                                     .foregroundColor(.white)
                                 Text("HUB")
-                                    .font(.system(size: 24, weight: .black))
-                                    .foregroundColor(Color(red: 0.55, green: 0.35, blue: 0.95))
+                                    .font(.system(size: 28, weight: .black))
+                                    .foregroundColor(Color(red: 0.45, green: 0.35, blue: 0.9))
                             }
                             
                             Text("Play. Track. Challenge.")
-                                .font(.system(size: 13, weight: .medium))
-                                .foregroundColor(Color.gray.opacity(0.8))
+                                .font(.system(size: 14, weight: .medium))
+                                .foregroundColor(.gray.opacity(0.8))
                         }
-                        .padding(.top, 8)
+                        .padding(.top, 20)
                         
-                        // Featured Daily Challenge Dashboard Card (Matching Mockup)
+                        // Daily Challenge Dashboard Card
                         ZStack(alignment: .top) {
-                            VStack(spacing: 10) {
-                                Text("DAILY CHALLENGE")
+                            
+                            VStack(spacing: 12) {
+                                Text(isCompleted ? "DAILY CHALLENGE • COMPLETED ✓" : "DAILY CHALLENGE")
                                     .font(.system(size: 11, weight: .bold))
-                                    .foregroundColor(dailyManager.isTodayCompleted ? .green : Color.gray.opacity(0.8))
-                                    .tracking(1.8)
-                                    .padding(.top, 24)
+                                    .foregroundColor(isCompleted ? .green : .gray)
+                                    .tracking(1.5)
+                                    .padding(.top, 32)
                                 
-                                Text(dailyManager.isTodayCompleted ? "YOUR DAILY CHALLENGE HAS BEEN COMPLETED!" : challenge.title.uppercased())
-                                    .font(.system(size: 18, weight: .black, design: .rounded))
-                                    .foregroundColor(dailyManager.isTodayCompleted ? .green : .white)
+                                Text(isCompleted ? "FINISHED TODAY!" : challenge.title.uppercased())
+                                    .font(.system(size: 22, weight: .black, design: .rounded))
+                                    .foregroundColor(.white)
                                     .multilineTextAlignment(.center)
-                                    .padding(.horizontal, 12)
                                 
-                                HStack(spacing: 6) {
-                                    Text("\(challenge.gameMode.rawValue.uppercased()) • \(challenge.bonusPoints) PTS BONUS")
-                                        .font(.system(size: 12, weight: .bold))
-                                        .foregroundColor(Color.gray.opacity(0.9))
-                                }
+                                Text(isCompleted ? "You have finished the daily challenge!" : "\(challenge.gameMode.rawValue) • \(challenge.bonusPoints) PTS BONUS")
+                                    .font(.system(size: 13, weight: .bold))
+                                    .foregroundColor(isCompleted ? .green : .gray)
+                                    .tracking(0.5)
                                 
-                                Text(dailyManager.isTodayCompleted ? "Resets in: \(dailyManager.timeUntilResetFormatted)" : "Ends in: \(dailyManager.timeUntilResetFormatted)")
+                                Text(isCompleted ? "Check back tomorrow for a new game!" : "Target: \(challenge.targetGoal)")
                                     .font(.system(size: 12))
-                                    .foregroundColor(Color.gray.opacity(0.7))
-                                    .padding(.bottom, 6)
+                                    .foregroundColor(.gray.opacity(0.8))
+                                    .padding(.bottom, 8)
                                 
-                                // Broad Purple Capsule Action Button
-                                NavigationLink(destination: DailyChallengeView()) {
+                                // Action Button
+                                NavigationLink(destination: DailyChallengeView().preferredColorScheme(.dark)) {
                                     HStack(spacing: 8) {
-                                        Text(dailyManager.isTodayCompleted ? "View Completed Challenge" : "Start Now")
-                                            .font(.system(size: 15, weight: .bold))
-                                        Image(systemName: "arrow.right")
+                                        Text(isCompleted ? "View Completed Status ✓" : "Start Now")
+                                            .font(.system(size: 16, weight: .bold))
+                                        Image(systemName: isCompleted ? "checkmark.circle.fill" : "arrow.right")
                                             .font(.system(size: 14, weight: .bold))
                                     }
                                     .foregroundColor(.white)
                                     .frame(maxWidth: .infinity)
-                                    .padding(.vertical, 13)
-                                    .background(
-                                        dailyManager.isTodayCompleted
-                                        ? LinearGradient(colors: [Color.green, Color.green.opacity(0.8)], startPoint: .leading, endPoint: .trailing)
-                                        : LinearGradient(colors: [Color(red: 0.45, green: 0.25, blue: 0.90), Color(red: 0.35, green: 0.15, blue: 0.80)], startPoint: .leading, endPoint: .trailing)
-                                    )
-                                    .clipShape(Capsule())
-                                    .shadow(color: (dailyManager.isTodayCompleted ? Color.green : Color.purple).opacity(0.35), radius: 6)
+                                    .padding(.vertical, 14)
+                                    .background(isCompleted ? Color.green.opacity(0.8) : Color(red: 0.35, green: 0.22, blue: 0.75))
+                                    .cornerRadius(24)
                                 }
-                                .padding(.horizontal, 12)
                             }
-                            .padding(16)
-                            .background(Color(red: 0.08, green: 0.09, blue: 0.19))
-                            .cornerRadius(24)
+                            .padding(20)
+                            .background(Color(red: 0.08, green: 0.10, blue: 0.20))
+                            .cornerRadius(28)
                             .overlay(
-                                RoundedRectangle(cornerRadius: 24)
-                                    .stroke(dailyManager.isTodayCompleted ? Color.green.opacity(0.4) : Color(red: 0.18, green: 0.18, blue: 0.35), lineWidth: 1)
+                                RoundedRectangle(cornerRadius: 28)
+                                    .stroke(isCompleted ? Color.green.opacity(0.3) : Color.white.opacity(0.05), lineWidth: 1)
                             )
-                            .padding(.top, 20)
+                            .padding(.top, 24)
                             
-                            // Floating Trophy Badge at top center
+                            // Floating Trophy/Checkmark Badge
                             ZStack {
                                 Circle()
-                                    .fill(dailyManager.isTodayCompleted ? Color.green : Color(red: 0.35, green: 0.22, blue: 0.75))
-                                    .frame(width: 48, height: 48)
-                                    .shadow(color: .black.opacity(0.3), radius: 6)
+                                    .fill(isCompleted ? Color.green : Color(red: 0.35, green: 0.22, blue: 0.75))
+                                    .frame(width: 54, height: 54)
+                                    .shadow(color: (isCompleted ? Color.green : Color.black).opacity(0.3), radius: 5)
                                 
-                                Image(systemName: dailyManager.isTodayCompleted ? "checkmark.seal.fill" : "trophy.fill")
-                                    .font(.system(size: 20))
-                                    .foregroundColor(dailyManager.isTodayCompleted ? .white : .orange)
+                                Image(systemName: isCompleted ? "checkmark.seal.fill" : "trophy.fill")
+                                    .font(.system(size: 22))
+                                    .foregroundColor(isCompleted ? .white : .orange)
                             }
                             .offset(y: -2)
                         }
                         .padding(.horizontal)
                         
-                        // Game Modes Section Header
+                        // Section Header
                         HStack {
                             Text("GAME MODES")
-                                .font(.system(size: 12, weight: .bold))
-                                .foregroundColor(Color.gray.opacity(0.8))
-                                .tracking(1.2)
+                                .font(.system(size: 13, weight: .bold))
+                                .foregroundColor(.gray)
+                                .tracking(1)
                             Spacer()
                         }
                         .padding(.horizontal)
                         .padding(.top, 8)
                         
-                        // Game Modes List (Matching Mockup)
-                        VStack(spacing: 12) {
+                        // Game Modes List
+                        VStack(spacing: 14) {
                             // Tap Frenzy
-                            NavigationLink(destination: TapFrenzyView()) {
-                                GameModeMockupRow(
+                            NavigationLink(destination: TapFrenzyView().preferredColorScheme(.dark)) {
+                                VisualGameCard(
                                     title: "Tap Frenzy",
                                     subtitle: "Test your tapping speed",
                                     iconName: "hand.tap.fill",
-                                    tileColor: Color(red: 0.95, green: 0.45, blue: 0.20)
+                                    iconColor: .orange
                                 )
                             }
                             
                             // Light It Up
-                            NavigationLink(destination: LightItUpView()) {
-                                GameModeMockupRow(
+                            NavigationLink(destination: LightItUpView().preferredColorScheme(.dark)) {
+                                VisualGameCard(
                                     title: "Light It Up",
                                     subtitle: "Light up the board",
                                     iconName: "lightbulb.fill",
-                                    tileColor: Color(red: 0.20, green: 0.55, blue: 0.95)
+                                    iconColor: .blue
                                 )
                             }
                             
                             // Quiz Rush
-                            NavigationLink(destination: QuizRushView()) {
-                                GameModeMockupRow(
+                            NavigationLink(destination: QuizRushView().preferredColorScheme(.dark)) {
+                                VisualGameCard(
                                     title: "Quiz Rush",
                                     subtitle: "Answer. Score. Win!",
                                     iconName: "pencil.and.outline",
-                                    tileColor: Color(red: 0.55, green: 0.35, blue: 0.95)
+                                    iconColor: .purple
                                 )
                             }
                         }
                         .padding(.horizontal)
-                        .padding(.bottom, 24)
                     }
+                    .padding(.bottom, 24)
                 }
             }
         }
     }
 }
 
-// Game Mode Row Component matching Mockup
-struct GameModeMockupRow: View {
+// Game Card Sub-Component
+struct VisualGameCard: View {
     let title: String
     let subtitle: String
     let iconName: String
-    let tileColor: Color
+    let iconColor: Color
     
     var body: some View {
-        HStack(spacing: 14) {
+        HStack(spacing: 16) {
+            // Icon
             ZStack {
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(tileColor)
-                    .frame(width: 44, height: 44)
+                RoundedRectangle(cornerRadius: 12)
+                    .fill(Color.white.opacity(0.02))
+                    .frame(width: 50, height: 50)
                 
                 Image(systemName: iconName)
-                    .font(.system(size: 20))
-                    .foregroundColor(.white)
+                    .font(.system(size: 22))
+                    .foregroundColor(iconColor)
             }
             
-            VStack(alignment: .leading, spacing: 3) {
+            // Text
+            VStack(alignment: .leading, spacing: 4) {
                 Text(title)
                     .font(.system(size: 16, weight: .bold))
                     .foregroundColor(.white)
                 
                 Text(subtitle)
                     .font(.system(size: 12))
-                    .foregroundColor(Color.gray.opacity(0.8))
+                    .foregroundColor(.gray)
             }
             
             Spacer()
             
             Image(systemName: "chevron.right")
-                .font(.system(size: 14, weight: .bold))
-                .foregroundColor(Color.gray.opacity(0.6))
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundColor(.gray.opacity(0.5))
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
-        .background(Color(red: 0.08, green: 0.09, blue: 0.18))
-        .cornerRadius(18)
+        .padding(.all, 14)
+        .background(Color(red: 0.06, green: 0.08, blue: 0.15))
+        .cornerRadius(16)
         .overlay(
-            RoundedRectangle(cornerRadius: 18)
-                .stroke(Color(red: 0.16, green: 0.17, blue: 0.30), lineWidth: 1)
+            RoundedRectangle(cornerRadius: 16)
+                .stroke(Color.white.opacity(0.03), lineWidth: 1)
         )
     }
 }

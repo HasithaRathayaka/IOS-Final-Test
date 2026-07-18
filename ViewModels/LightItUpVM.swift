@@ -9,7 +9,6 @@ class LightItUpVM: ObservableObject {
     @Published var timeRemaining: Double = 30.0
     @Published var isGameActive: Bool = false
     @Published var isGameOver: Bool = false
-    @Published var difficulty: DifficultyMode = .medium
     
     let configurations = [
         GameLevel(levelNumber: 1, gridCount: 3, timeInterval: 1.5, scoreThreshold: 30),
@@ -20,8 +19,7 @@ class LightItUpVM: ObservableObject {
     private var timer: AnyCancellable?
     private var litTimerCount: Double = 0.0
     
-    func initializeGame(difficulty: DifficultyMode = .medium) {
-        self.difficulty = difficulty
+    func initializeGame() {
         score = 0
         currentLevelIndex = 0
         timeRemaining = 30.0
@@ -71,8 +69,7 @@ class LightItUpVM: ObservableObject {
             timeRemaining -= 0.1
             litTimerCount += 0.1
             
-            let currentInterval = configurations[currentLevelIndex].timeInterval * difficulty.lightItUpIntervalMultiplier
-            if litTimerCount >= currentInterval {
+            if litTimerCount >= configurations[currentLevelIndex].timeInterval {
                 triggerRandomCardLighting()
             }
         } else {
