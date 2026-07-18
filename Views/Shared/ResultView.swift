@@ -1,6 +1,9 @@
 import SwiftUI
 
 struct ResultView: View {
+    @EnvironmentObject var appSettings: AppSettings
+    @Environment(\.colorScheme) var colorScheme
+    
     let gameName: String
     let score: Int
     let accentColor: Color
@@ -8,7 +11,7 @@ struct ResultView: View {
     
     var body: some View {
         ZStack {
-            Color(red: 0.08, green: 0.1, blue: 0.13).ignoresSafeArea()
+            appSettings.backgroundColor(for: colorScheme).ignoresSafeArea()
             
             VStack(spacing: 32) {
                 Spacer()
@@ -20,22 +23,27 @@ struct ResultView: View {
                     
                     Text(gameName.uppercased())
                         .font(.headline)
-                        .foregroundColor(.gray)
+                        .foregroundColor(appSettings.secondaryTextColor(for: colorScheme))
                 }
                 
                 VStack(spacing: 8) {
                     Text("Total Points Collected")
-                        .font(.subheadline).foregroundColor(.gray)
+                        .font(.subheadline)
+                        .foregroundColor(appSettings.secondaryTextColor(for: colorScheme))
                     Text("\(score)")
                         .font(.system(size: 72, weight: .bold, design: .monospaced))
-                        .foregroundColor(.white)
+                        .foregroundColor(appSettings.primaryTextColor(for: colorScheme))
                 }
                 .padding(40)
-                .background(Color(red: 0.12, green: 0.14, blue: 0.18))
+                .background(appSettings.cardBackgroundColor(for: colorScheme))
                 .cornerRadius(24)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 24)
+                        .stroke(appSettings.cardBorderColor(for: colorScheme), lineWidth: 1)
+                )
                 
                 ShareLink(
-                    item: "🏆 I just achieved an awesome high score of \(score) points playing \(gameName) on GameHub! Think you can beat me? Download the app now!",
+                    item: "🏆 I just achieved an awesome score of \(score) points playing \(gameName) (\(appSettings.difficulty.rawValue) mode) on GameHub! Think you can beat me?",
                     preview: SharePreview("My Score Achievement", image: Image(systemName: "gamecontroller.fill"))
                 ) {
                     HStack(spacing: 10) {
@@ -46,7 +54,7 @@ struct ResultView: View {
                     .foregroundColor(.white)
                     .padding()
                     .frame(maxWidth: .infinity)
-                    .background(accentColor.opacity(0.8))
+                    .background(accentColor.opacity(0.85))
                     .cornerRadius(14)
                 }
                 .padding(.horizontal, 40)
@@ -59,7 +67,7 @@ struct ResultView: View {
                         .foregroundColor(.white)
                         .padding()
                         .frame(maxWidth: .infinity)
-                        .background(Color(red: 0.22, green: 0.25, blue: 0.3))
+                        .background(Color.gray.opacity(0.6))
                         .cornerRadius(14)
                 }
                 .padding(.horizontal, 40)

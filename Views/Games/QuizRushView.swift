@@ -4,11 +4,13 @@ struct QuizRushView: View {
     @StateObject private var viewModel = QuizRushVM()
     @EnvironmentObject var statsVM: StatsVM
     @EnvironmentObject var locationService: LocationService
+    @EnvironmentObject var appSettings: AppSettings
+    @Environment(\.colorScheme) var colorScheme
     @Environment(\.dismiss) var dismiss
     
     var body: some View {
         ZStack {
-            Color(red: 0.08, green: 0.1, blue: 0.13).ignoresSafeArea()
+            appSettings.backgroundColor(for: colorScheme).ignoresSafeArea()
             
             if viewModel.isLoading {
                 VStack(spacing: 16) {
@@ -17,17 +19,17 @@ struct QuizRushView: View {
                         .scaleEffect(1.5)
                     Text("Fetching Live Trivia...")
                         .font(.headline)
-                        .foregroundColor(.gray)
+                        .foregroundColor(appSettings.secondaryTextColor(for: colorScheme))
                 }
             } else if !viewModel.isGameOver {
-        
                 VStack(spacing: 24) {
                     // Header Status
-                    HStack {
+                    HStack(spacing: 8) {
                         ScoreBadge(title: "QUESTION", value: "\(viewModel.currentQuestionIndex + 1)/\(viewModel.questions.count)", color: .purple)
+                        ScoreBadge(title: "MODE", value: appSettings.difficulty.rawValue, color: appSettings.difficulty.color)
                         ScoreBadge(title: "SCORE", value: "\(viewModel.score)", color: .green)
                     }
-                    .padding(.horizontal)
+                    .padding(.horizontal, 8)
                     
                     Spacer()
                     
@@ -39,12 +41,16 @@ struct QuizRushView: View {
                             Text(currentQuestion.question)
                                 .font(.title3)
                                 .fontWeight(.bold)
-                                .foregroundColor(.white)
+                                .foregroundColor(appSettings.primaryTextColor(for: colorScheme))
                                 .multilineTextAlignment(.center)
                                 .padding()
                                 .frame(maxWidth: .infinity)
-                                .background(Color(red: 0.13, green: 0.15, blue: 0.19))
+                                .background(appSettings.cardBackgroundColor(for: colorScheme))
                                 .cornerRadius(16)
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 16)
+                                        .stroke(appSettings.cardBorderColor(for: colorScheme), lineWidth: 1)
+                                )
                                 .padding(.horizontal)
                             
                             // Answer Choices Buttons
@@ -102,7 +108,7 @@ struct QuizRushView: View {
         }
         .navigationBarBackButtonHidden(!viewModel.isGameOver && !viewModel.isLoading)
         .onAppear {
-            viewModel.fetchQuestions()
+            viewModel.fetchQuestions(difficulty: appSettings.difficulty)
         }
     }
     
@@ -116,7 +122,7 @@ struct QuizRushView: View {
                 return Color.purple.opacity(0.3)
             }
         } else {
-            return Color.purple.opacity(0.8)
+            return Color.purple.opacity(0.85)
         }
     }
     

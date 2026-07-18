@@ -25,10 +25,12 @@ class QuizRushVM: ObservableObject {
     @Published var isGameOver = false
     @Published var selectedAnswer: String? = nil
     @Published var isAnswered = false
+    @Published var difficulty: DifficultyMode = .medium
     
     private var cancellables = Set<AnyCancellable>()
     
-    func fetchQuestions() {
+    func fetchQuestions(difficulty: DifficultyMode = .medium) {
+        self.difficulty = difficulty
         isLoading = true
         isGameOver = false
         currentQuestionIndex = 0
@@ -78,7 +80,7 @@ class QuizRushVM: ObservableObject {
         isAnswered = true
         
         if answer == questions[currentQuestionIndex].correctAnswer {
-            score += 10
+            score += difficulty.quizRushPointsPerQuestion
         }
         
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [weak self] in

@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct DailyChallengeView: View {
+    @EnvironmentObject var appSettings: AppSettings
+    @Environment(\.colorScheme) var colorScheme
     @Environment(\.dismiss) var dismiss
     
     let gameMode: String = "Tap Frenzy"
@@ -9,7 +11,7 @@ struct DailyChallengeView: View {
     
     var body: some View {
         ZStack {
-            Color(red: 0.08, green: 0.10, blue: 0.13).ignoresSafeArea()
+            appSettings.backgroundColor(for: colorScheme).ignoresSafeArea()
             
             VStack(spacing: 20) {
                 Spacer()
@@ -25,41 +27,50 @@ struct DailyChallengeView: View {
                         Text("Today's Objective")
                             .font(.title3)
                             .fontWeight(.bold)
-                            .foregroundColor(.white)
+                            .foregroundColor(appSettings.primaryTextColor(for: colorScheme))
                         
                         Text("Complete this daily challenge to boost your performance statistics.")
                             .font(.subheadline)
-                            .foregroundColor(.gray)
+                            .foregroundColor(appSettings.secondaryTextColor(for: colorScheme))
                             .multilineTextAlignment(.center)
                             .padding(.horizontal, 12)
                     }
                     
                     Divider()
-                        .background(Color.gray.opacity(0.3))
+                        .background(appSettings.cardBorderColor(for: colorScheme))
                         .padding(.horizontal, 8)
                     
                     VStack(spacing: 12) {
                         HStack {
                             Text("Game Mode")
-                                .foregroundColor(.gray)
+                                .foregroundColor(appSettings.secondaryTextColor(for: colorScheme))
                             Spacer()
                             Text(gameMode)
                                 .fontWeight(.semibold)
-                                .foregroundColor(.white)
+                                .foregroundColor(appSettings.primaryTextColor(for: colorScheme))
+                        }
+                        
+                        HStack {
+                            Text("Difficulty")
+                                .foregroundColor(appSettings.secondaryTextColor(for: colorScheme))
+                            Spacer()
+                            Text(appSettings.difficulty.rawValue)
+                                .fontWeight(.semibold)
+                                .foregroundColor(appSettings.difficulty.color)
                         }
                         
                         HStack {
                             Text("Target Goal")
-                                .foregroundColor(.gray)
+                                .foregroundColor(appSettings.secondaryTextColor(for: colorScheme))
                             Spacer()
                             Text(targetGoal)
                                 .fontWeight(.semibold)
-                                .foregroundColor(.white)
+                                .foregroundColor(appSettings.primaryTextColor(for: colorScheme))
                         }
                         
                         HStack {
                             Text("Modifier")
-                                .foregroundColor(.gray)
+                                .foregroundColor(appSettings.secondaryTextColor(for: colorScheme))
                             Spacer()
                             Text(modifier)
                                 .fontWeight(.semibold)
@@ -70,13 +81,17 @@ struct DailyChallengeView: View {
                     .padding(.horizontal, 8)
                 }
                 .padding(20)
-                .background(Color(red: 0.13, green: 0.16, blue: 0.21))
+                .background(appSettings.cardBackgroundColor(for: colorScheme))
                 .cornerRadius(18)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 18)
+                        .stroke(appSettings.cardBorderColor(for: colorScheme), lineWidth: 1)
+                )
                 .padding(.horizontal)
                 
                 Spacer()
                 
-                NavigationLink(destination: TapFrenzyView().preferredColorScheme(.dark)) {
+                NavigationLink(destination: TapFrenzyView()) {
                     HStack {
                         Text("Start Challenge")
                             .font(.headline)

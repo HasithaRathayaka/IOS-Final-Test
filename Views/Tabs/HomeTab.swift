@@ -2,12 +2,13 @@ import SwiftUI
 
 struct HomeTab: View {
     @EnvironmentObject var statsVM: StatsVM
+    @EnvironmentObject var appSettings: AppSettings
+    @Environment(\.colorScheme) var colorScheme
     
     var body: some View {
         NavigationStack {
             ZStack {
-
-                Color(red: 0.04, green: 0.05, blue: 0.11).ignoresSafeArea()
+                appSettings.backgroundColor(for: colorScheme).ignoresSafeArea()
 
                 VStack {
                     Circle()
@@ -20,7 +21,7 @@ struct HomeTab: View {
                 .ignoresSafeArea()
                 
                 ScrollView(showsIndicators: false) {
-                    VStack(spacing: 14) {
+                    VStack(spacing: 16) {
                 
                         // Header Section
                         VStack(spacing: 4) {
@@ -29,12 +30,12 @@ struct HomeTab: View {
                                 .foregroundStyle(
                                     LinearGradient(colors: [Color.blue, Color.purple], startPoint: .topLeading, endPoint: .bottomTrailing)
                                 )
-                                .shadow(color: .purple.opacity(0.5), radius: 8)
+                                .shadow(color: .purple.opacity(0.4), radius: 8)
                             
                             HStack(spacing: 6) {
                                 Text("GAME")
                                     .font(.system(size: 22, weight: .black))
-                                    .foregroundColor(.white)
+                                    .foregroundColor(appSettings.primaryTextColor(for: colorScheme))
                                 Text("HUB")
                                     .font(.system(size: 22, weight: .black))
                                     .foregroundColor(Color(red: 0.45, green: 0.35, blue: 0.9))
@@ -42,37 +43,97 @@ struct HomeTab: View {
                             
                             Text("Play. Track. Challenge.")
                                 .font(.system(size: 12, weight: .medium))
-                                .foregroundColor(.gray.opacity(0.8))
+                                .foregroundColor(appSettings.secondaryTextColor(for: colorScheme))
                         }
                         .padding(.top, 4)
                         
+                        // Active Difficulty Quick Bar
+                        VStack(spacing: 8) {
+                            HStack {
+                                HStack(spacing: 6) {
+                                    Image(systemName: "gauge.with.dots.needle.50percent")
+                                        .font(.system(size: 13, weight: .semibold))
+                                        .foregroundColor(.purple)
+                                    Text("DIFFICULTY MODE")
+                                        .font(.system(size: 11, weight: .bold))
+                                        .foregroundColor(appSettings.secondaryTextColor(for: colorScheme))
+                                        .tracking(1)
+                                }
+                                
+                                Spacer()
+                                
+                                Text(appSettings.difficulty.rawValue)
+                                    .font(.system(size: 11, weight: .bold))
+                                    .padding(.horizontal, 8)
+                                    .padding(.vertical, 3)
+                                    .background(appSettings.difficulty.color.opacity(0.15))
+                                    .foregroundColor(appSettings.difficulty.color)
+                                    .cornerRadius(6)
+                            }
+                            
+                            HStack(spacing: 8) {
+                                ForEach(DifficultyMode.allCases) { mode in
+                                    let isSelected = appSettings.difficulty == mode
+                                    
+                                    Button(action: {
+                                        withAnimation(.spring(response: 0.3)) {
+                                            appSettings.difficulty = mode
+                                        }
+                                    }) {
+                                        HStack(spacing: 4) {
+                                            Image(systemName: mode.icon)
+                                                .font(.system(size: 11))
+                                            Text(mode.rawValue)
+                                                .font(.system(size: 12, weight: .bold))
+                                        }
+                                        .frame(maxWidth: .infinity)
+                                        .padding(.vertical, 7)
+                                        .background(isSelected ? mode.color : appSettings.cardBackgroundColor(for: colorScheme).opacity(0.5))
+                                        .foregroundColor(isSelected ? .white : appSettings.primaryTextColor(for: colorScheme))
+                                        .cornerRadius(10)
+                                        .overlay(
+                                            RoundedRectangle(cornerRadius: 10)
+                                                .stroke(isSelected ? mode.color : appSettings.cardBorderColor(for: colorScheme), lineWidth: isSelected ? 1.5 : 1)
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                        .padding(12)
+                        .background(appSettings.cardBackgroundColor(for: colorScheme))
+                        .cornerRadius(16)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 16)
+                                .stroke(appSettings.cardBorderColor(for: colorScheme), lineWidth: 1)
+                        )
+                        .padding(.horizontal)
+                        
                         // Daily Challenge Dashboard Card
                         ZStack(alignment: .top) {
-                            
                             VStack(spacing: 8) {
                                 Text("DAILY CHALLENGE")
                                     .font(.system(size: 10, weight: .bold))
-                                    .foregroundColor(.gray)
+                                    .foregroundColor(appSettings.secondaryTextColor(for: colorScheme))
                                     .tracking(1.5)
                                     .padding(.top, 16)
                                 
                                 Text("YOUR DAILY CHALLENGE")
                                     .font(.system(size: 18, weight: .black, design: .rounded))
-                                    .foregroundColor(.white)
+                                    .foregroundColor(appSettings.primaryTextColor(for: colorScheme))
                                 
                                 HStack(spacing: 10) {
                                     Text("Tap Frenzy • 100 PTS BONUS")
                                         .font(.system(size: 11, weight: .bold))
-                                        .foregroundColor(.gray)
+                                        .foregroundColor(appSettings.secondaryTextColor(for: colorScheme))
                                     
                                     Text("Ends: 24:00h")
                                         .font(.system(size: 11))
-                                        .foregroundColor(.gray.opacity(0.7))
+                                        .foregroundColor(appSettings.secondaryTextColor(for: colorScheme).opacity(0.8))
                                 }
                                 .padding(.bottom, 2)
                                 
                                 // Action Button
-                                NavigationLink(destination: DailyChallengeView().preferredColorScheme(.dark)) {
+                                NavigationLink(destination: DailyChallengeView()) {
                                     HStack(spacing: 6) {
                                         Text("Start Now")
                                             .font(.system(size: 14, weight: .bold))
@@ -87,11 +148,11 @@ struct HomeTab: View {
                                 }
                             }
                             .padding(14)
-                            .background(Color(red: 0.08, green: 0.10, blue: 0.20))
+                            .background(appSettings.cardBackgroundColor(for: colorScheme))
                             .cornerRadius(20)
                             .overlay(
                                 RoundedRectangle(cornerRadius: 20)
-                                    .stroke(Color.white.opacity(0.05), lineWidth: 1)
+                                    .stroke(appSettings.cardBorderColor(for: colorScheme), lineWidth: 1)
                             )
                             .padding(.top, 16)
                             
@@ -100,7 +161,7 @@ struct HomeTab: View {
                                 Circle()
                                     .fill(Color(red: 0.35, green: 0.22, blue: 0.75))
                                     .frame(width: 42, height: 42)
-                                    .shadow(color: .black.opacity(0.3), radius: 4)
+                                    .shadow(color: .black.opacity(0.2), radius: 4)
                                 
                                 Image(systemName: "trophy.fill")
                                     .font(.system(size: 16))
@@ -114,7 +175,7 @@ struct HomeTab: View {
                         HStack {
                             Text("GAME MODES")
                                 .font(.system(size: 12, weight: .bold))
-                                .foregroundColor(.gray)
+                                .foregroundColor(appSettings.secondaryTextColor(for: colorScheme))
                                 .tracking(1)
                             Spacer()
                         }
@@ -124,30 +185,30 @@ struct HomeTab: View {
                         // Game Modes List
                         VStack(spacing: 10) {
                             // Tap Frenzy
-                            NavigationLink(destination: TapFrenzyView().preferredColorScheme(.dark)) {
+                            NavigationLink(destination: TapFrenzyView()) {
                                 VisualGameCard(
                                     title: "Tap Frenzy",
-                                    subtitle: "Test your tapping speed",
+                                    subtitle: "Test your tapping speed (\(appSettings.difficulty.rawValue))",
                                     iconName: "hand.tap.fill",
                                     iconColor: .orange
                                 )
                             }
                             
                             // Light It Up
-                            NavigationLink(destination: LightItUpView().preferredColorScheme(.dark)) {
+                            NavigationLink(destination: LightItUpView()) {
                                 VisualGameCard(
                                     title: "Light It Up",
-                                    subtitle: "Light up the board",
+                                    subtitle: "Light up the board (\(appSettings.difficulty.rawValue))",
                                     iconName: "lightbulb.fill",
                                     iconColor: .blue
                                 )
                             }
                             
                             // Quiz Rush
-                            NavigationLink(destination: QuizRushView().preferredColorScheme(.dark)) {
+                            NavigationLink(destination: QuizRushView()) {
                                 VisualGameCard(
                                     title: "Quiz Rush",
-                                    subtitle: "Answer. Score. Win!",
+                                    subtitle: "Answer. Score. Win! (\(appSettings.difficulty.rawValue))",
                                     iconName: "pencil.and.outline",
                                     iconColor: .purple
                                 )
@@ -164,6 +225,9 @@ struct HomeTab: View {
 
 // Game Card Sub-Component
 struct VisualGameCard: View {
+    @EnvironmentObject var appSettings: AppSettings
+    @Environment(\.colorScheme) var colorScheme
+    
     let title: String
     let subtitle: String
     let iconName: String
@@ -174,7 +238,7 @@ struct VisualGameCard: View {
             // Icon
             ZStack {
                 RoundedRectangle(cornerRadius: 10)
-                    .fill(Color.white.opacity(0.02))
+                    .fill(iconColor.opacity(0.15))
                     .frame(width: 42, height: 42)
                 
                 Image(systemName: iconName)
@@ -186,27 +250,26 @@ struct VisualGameCard: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(.system(size: 15, weight: .bold))
-                    .foregroundColor(.white)
+                    .foregroundColor(appSettings.primaryTextColor(for: colorScheme))
                 
                 Text(subtitle)
                     .font(.system(size: 11))
-                    .foregroundColor(.gray)
+                    .foregroundColor(appSettings.secondaryTextColor(for: colorScheme))
             }
             
             Spacer()
             
             Image(systemName: "chevron.right")
                 .font(.system(size: 13, weight: .semibold))
-                .foregroundColor(.gray.opacity(0.5))
+                .foregroundColor(appSettings.secondaryTextColor(for: colorScheme).opacity(0.5))
         }
         .padding(.vertical, 10)
         .padding(.horizontal, 14)
-        .background(Color(red: 0.06, green: 0.08, blue: 0.15))
+        .background(appSettings.cardBackgroundColor(for: colorScheme))
         .cornerRadius(14)
         .overlay(
             RoundedRectangle(cornerRadius: 14)
-                .stroke(Color.white.opacity(0.03), lineWidth: 1)
+                .stroke(appSettings.cardBorderColor(for: colorScheme), lineWidth: 1)
         )
     }
 }
-

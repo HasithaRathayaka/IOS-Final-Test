@@ -3,24 +3,22 @@ import MapKit
 
 struct MapTab: View {
     @EnvironmentObject var statsVM: StatsVM
+    @EnvironmentObject var appSettings: AppSettings
+    @Environment(\.colorScheme) var colorScheme
     
-    // Tracks the current active visible region
     @State private var cameraPosition: MapCameraPosition = .region(
         MKCoordinateRegion(
-            center: CLLocationCoordinate2D(latitude: 6.9271, longitude: 79.8612), // Center focus (Colombo)
-            span: MKCoordinateSpan(latitudeDelta: 0.05, longitudeDelta: 0.05) // Corrected parameter labels
+            center: CLLocationCoordinate2D(latitude: 6.9271, longitude: 79.8612),
+            span: MKCoordinateSpan(latitudeDelta: 0.05, longitudeDelta: 0.05)
         )
     )
     
     var body: some View {
         NavigationStack {
             ZStack {
-        
-                Color(red: 0.08, green: 0.1, blue: 0.13).ignoresSafeArea()
+                appSettings.backgroundColor(for: colorScheme).ignoresSafeArea()
                 
-                // gesture controls for zoom and pan
                 Map(position: $cameraPosition, interactionModes: .all) {
-                    // Automatically places pins for all recorded match locations
                     ForEach(statsVM.sessions) { session in
                         Annotation(session.mode.rawValue, coordinate: CLLocationCoordinate2D(latitude: session.latitude, longitude: session.longitude)) {
                             VStack(spacing: 4) {
@@ -58,7 +56,7 @@ struct MapTab: View {
             cameraPosition = .region(
                 MKCoordinateRegion(
                     center: CLLocationCoordinate2D(latitude: latest.latitude, longitude: latest.longitude),
-                    span: MKCoordinateSpan(latitudeDelta: 0.01, longitudeDelta: 0.01) // Corrected parameter labels
+                    span: MKCoordinateSpan(latitudeDelta: 0.01, longitudeDelta: 0.01)
                 )
             )
         }

@@ -2,6 +2,9 @@ import SwiftUI
 
 struct StatsTab: View {
     @EnvironmentObject var statsVM: StatsVM
+    @EnvironmentObject var appSettings: AppSettings
+    @Environment(\.colorScheme) var colorScheme
+    
     @State private var selectedChartMode: GameMode = .tapFrenzy
     
     private var absoluteMaxScore: Int {
@@ -19,7 +22,7 @@ struct StatsTab: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                Color(red: 0.08, green: 0.1, blue: 0.13).ignoresSafeArea()
+                appSettings.backgroundColor(for: colorScheme).ignoresSafeArea()
                 
                 ScrollView {
                     VStack(spacing: 20) {
@@ -31,7 +34,8 @@ struct StatsTab: View {
                         
                         VStack(alignment: .leading, spacing: 16) {
                             Text("Score Evolution Performance")
-                                .font(.headline).foregroundColor(.white)
+                                .font(.headline)
+                                .foregroundColor(appSettings.primaryTextColor(for: colorScheme))
                             
                             Picker("Chart Target Mode", selection: $selectedChartMode) {
                                 ForEach(GameMode.allCases, id: \.self) { mode in
@@ -43,10 +47,10 @@ struct StatsTab: View {
                             
                             if chartDataItems.isEmpty {
                                 Text("No match data logged for this mode yet.")
-                                    .font(.caption).foregroundColor(.gray)
+                                    .font(.caption)
+                                    .foregroundColor(appSettings.secondaryTextColor(for: colorScheme))
                                     .frame(maxWidth: .infinity, minHeight: 150)
                             } else {
-                            
                                 HStack(alignment: .bottom, spacing: 14) {
                                     let maxScoreInChart = chartDataItems.map { $0.score }.max() ?? 1
                                     
@@ -56,16 +60,15 @@ struct StatsTab: View {
                                             
                                             Text("\(chartDataItems[index].score)")
                                                 .font(.system(size: 10, weight: .bold))
-                                                .foregroundColor(.white)
+                                                .foregroundColor(appSettings.primaryTextColor(for: colorScheme))
                                             
-                                            // Dynamic bar sizing calculation
                                             RoundedRectangle(cornerRadius: 6)
                                                 .fill(chartColor(for: selectedChartMode))
                                                 .frame(height: CGFloat(chartDataItems[index].score) / CGFloat(maxScoreInChart == 0 ? 1 : maxScoreInChart) * 120)
                                             
                                             Text("G\(index + 1)")
                                                 .font(.caption2)
-                                                .foregroundColor(.gray)
+                                                .foregroundColor(appSettings.secondaryTextColor(for: colorScheme))
                                         }
                                     }
                                 }
@@ -73,26 +76,51 @@ struct StatsTab: View {
                                 .padding(.horizontal, 8)
                             }
                         }
-                        .padding().background(Color(red: 0.13, green: 0.15, blue: 0.19)).cornerRadius(16).padding(.horizontal)
+                        .padding()
+                        .background(appSettings.cardBackgroundColor(for: colorScheme))
+                        .cornerRadius(16)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 16)
+                                .stroke(appSettings.cardBorderColor(for: colorScheme), lineWidth: 1)
+                        )
+                        .padding(.horizontal)
                         
                         VStack(alignment: .leading, spacing: 12) {
-                            Text("Recent Match Logs Summary").font(.headline).foregroundColor(.white).padding(.horizontal)
+                            Text("Recent Match Logs Summary")
+                                .font(.headline)
+                                .foregroundColor(appSettings.primaryTextColor(for: colorScheme))
+                                .padding(.horizontal)
                             
                             if statsVM.sessions.isEmpty {
                                 Text("Play a match game loop to track historical data stats logs.")
-                                    .font(.subheadline).foregroundColor(.gray)
-                                    .padding().frame(maxWidth: .infinity)
+                                    .font(.subheadline)
+                                    .foregroundColor(appSettings.secondaryTextColor(for: colorScheme))
+                                    .padding()
+                                    .frame(maxWidth: .infinity)
                             } else {
                                 ForEach(statsVM.sessions) { session in
                                     HStack {
                                         VStack(alignment: .leading, spacing: 4) {
-                                            Text(session.mode.rawValue).font(.body).bold().foregroundColor(.white)
-                                            Text(session.timestamp.formatted(date: .abbreviated, time: .shortened)).font(.caption2).foregroundColor(.gray)
+                                            Text(session.mode.rawValue)
+                                                .font(.body).bold()
+                                                .foregroundColor(appSettings.primaryTextColor(for: colorScheme))
+                                            Text(session.timestamp.formatted(date: .abbreviated, time: .shortened))
+                                                .font(.caption2)
+                                                .foregroundColor(appSettings.secondaryTextColor(for: colorScheme))
                                         }
                                         Spacer()
-                                        Text("\(session.score) pts").font(.headline).foregroundColor(chartColor(for: session.mode))
+                                        Text("\(session.score) pts")
+                                            .font(.headline)
+                                            .foregroundColor(chartColor(for: session.mode))
                                     }
-                                    .padding().background(Color(red: 0.13, green: 0.15, blue: 0.19)).cornerRadius(12).padding(.horizontal)
+                                    .padding()
+                                    .background(appSettings.cardBackgroundColor(for: colorScheme))
+                                    .cornerRadius(12)
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 12)
+                                            .stroke(appSettings.cardBorderColor(for: colorScheme), lineWidth: 1)
+                                    )
+                                    .padding(.horizontal)
                                 }
                             }
                         }
@@ -100,8 +128,8 @@ struct StatsTab: View {
                     .padding(.top)
                 }
             }
-            .navigationTitle("Performance Engine")
-            .onAppear { statsVM.loadSessions() }
+            .navigationTitle("Stats")
+            .navigationBarTitleDisplayMode(.inline)
         }
     }
     
