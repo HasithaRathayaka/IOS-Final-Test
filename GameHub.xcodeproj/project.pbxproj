@@ -8,7 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		E7B27D363000BC9D00CABA2D /* ResultView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7B27D2D3000BC9D00CABA2D /* ResultView.swift */; };
-		E7B27D373000BC9D00CABA2D /* PlayHubApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7B27D193000BC9D00CABA2D /* PlayHubApp.swift */; };
+		E7B27D373000BC9D00CABA2D /* GameHubApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7B27D193000BC9D00CABA2D /* GameHubApp.swift */; };
 		E7B27D383000BC9D00CABA2D /* MapTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7B27D313000BC9D00CABA2D /* MapTab.swift */; };
 		E7B27D393000BC9D00CABA2D /* GameMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7B27D1D3000BC9D00CABA2D /* GameMode.swift */; };
 		E7B27D3A3000BC9D00CABA2D /* QuizRushView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7B27D2A3000BC9D00CABA2D /* QuizRushView.swift */; };
@@ -32,8 +32,8 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		E7B27D0B3000BC3800CABA2D /* ArcadeDash.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ArcadeDash.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		E7B27D193000BC9D00CABA2D /* PlayHubApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayHubApp.swift; sourceTree = "<group>"; };
+		E7B27D0B3000BC3800CABA2D /* GameHub.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GameHub.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		E7B27D193000BC9D00CABA2D /* GameHubApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameHubApp.swift; sourceTree = "<group>"; };
 		E7B27D1B3000BC9D00CABA2D /* Card.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Card.swift; sourceTree = "<group>"; };
 		E7B27D1C3000BC9D00CABA2D /* GameLevel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameLevel.swift; sourceTree = "<group>"; };
 		E7B27D1D3000BC9D00CABA2D /* GameMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameMode.swift; sourceTree = "<group>"; };
@@ -83,7 +83,7 @@
 		E7B27D0C3000BC3800CABA2D /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				E7B27D0B3000BC3800CABA2D /* ArcadeDash.app */,
+				E7B27D0B3000BC3800CABA2D /* GameHub.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -91,7 +91,7 @@
 		E7B27D1A3000BC9D00CABA2D /* App */ = {
 			isa = PBXGroup;
 			children = (
-				E7B27D193000BC9D00CABA2D /* PlayHubApp.swift */,
+				E7B27D193000BC9D00CABA2D /* GameHubApp.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -172,9 +172,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		E7B27D0A3000BC3800CABA2D /* ArcadeDash */ = {
+		E7B27D0A3000BC3800CABA2D /* GameHub */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = E7B27D163000BC3900CABA2D /* Build configuration list for PBXNativeTarget "ArcadeDash" */;
+			buildConfigurationList = E7B27D163000BC3900CABA2D /* Build configuration list for PBXNativeTarget "GameHub" */;
 			buildPhases = (
 				E7B27D073000BC3800CABA2D /* Sources */,
 				E7B27D083000BC3800CABA2D /* Frameworks */,
@@ -184,11 +184,11 @@
 			);
 			dependencies = (
 			);
-			name = ArcadeDash;
+			name = GameHub;
 			packageProductDependencies = (
 			);
-			productName = ArcadeDash;
-			productReference = E7B27D0B3000BC3800CABA2D /* ArcadeDash.app */;
+			productName = GameHub;
+			productReference = E7B27D0B3000BC3800CABA2D /* GameHub.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -206,7 +206,7 @@
 					};
 				};
 			};
-			buildConfigurationList = E7B27D063000BC3800CABA2D /* Build configuration list for PBXProject "ArcadeDash" */;
+			buildConfigurationList = E7B27D063000BC3800CABA2D /* Build configuration list for PBXProject "GameHub" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -220,7 +220,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				E7B27D0A3000BC3800CABA2D /* ArcadeDash */,
+				E7B27D0A3000BC3800CABA2D /* GameHub */,
 			);
 		};
 /* End PBXProject section */
@@ -241,7 +241,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				E7B27D363000BC9D00CABA2D /* ResultView.swift in Sources */,
-				E7B27D373000BC9D00CABA2D /* PlayHubApp.swift in Sources */,
+				E7B27D373000BC9D00CABA2D /* GameHubApp.swift in Sources */,
 				E7B27D383000BC9D00CABA2D /* MapTab.swift in Sources */,
 				E7B27D393000BC9D00CABA2D /* GameMode.swift in Sources */,
 				E7B27D3A3000BC9D00CABA2D /* QuizRushView.swift in Sources */,
@@ -406,7 +406,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = test.ArcadeDash;
+				PRODUCT_BUNDLE_IDENTIFIER = test.GameHub;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -437,7 +437,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = test.ArcadeDash;
+				PRODUCT_BUNDLE_IDENTIFIER = test.GameHub;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -452,7 +452,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		E7B27D063000BC3800CABA2D /* Build configuration list for PBXProject "ArcadeDash" */ = {
+		E7B27D063000BC3800CABA2D /* Build configuration list for PBXProject "GameHub" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				E7B27D143000BC3900CABA2D /* Debug */,
@@ -461,7 +461,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		E7B27D163000BC3900CABA2D /* Build configuration list for PBXNativeTarget "ArcadeDash" */ = {
+		E7B27D163000BC3900CABA2D /* Build configuration list for PBXNativeTarget "GameHub" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				E7B27D173000BC3900CABA2D /* Debug */,

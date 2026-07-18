@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct PlayHubApp: App {
+struct GameHubApp: App {
     @StateObject private var statsViewModel = StatsVM()
     @StateObject private var locationService = LocationService()
     @StateObject private var notificationService = NotificationService()

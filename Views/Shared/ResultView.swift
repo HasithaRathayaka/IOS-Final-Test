@@ -35,7 +35,7 @@ struct ResultView: View {
                 .cornerRadius(24)
                 
                 ShareLink(
-                    item: "🏆 I just achieved an awesome high score of \(score) points playing \(gameName) on Arcade Dash! Think you can beat me? Download the app now!",
+                    item: "🏆 I just achieved an awesome high score of \(score) points playing \(gameName) on GameHub! Think you can beat me? Download the app now!",
                     preview: SharePreview("My Score Achievement", image: Image(systemName: "gamecontroller.fill"))
                 ) {
                     HStack(spacing: 10) {
