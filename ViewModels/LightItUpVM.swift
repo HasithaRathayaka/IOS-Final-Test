@@ -9,17 +9,36 @@ class LightItUpVM: ObservableObject {
     @Published var timeRemaining: Double = 30.0
     @Published var isGameActive: Bool = false
     @Published var isGameOver: Bool = false
+    @Published var currentDifficulty: DifficultyMode = .medium
     
-    let configurations = [
-        GameLevel(levelNumber: 1, gridCount: 3, timeInterval: 1.5, scoreThreshold: 30),
-        GameLevel(levelNumber: 2, gridCount: 6, timeInterval: 1.2, scoreThreshold: 70),
-        GameLevel(levelNumber: 3, gridCount: 9, timeInterval: 0.9, scoreThreshold: 120)
-    ]
+    var configurations: [GameLevel] {
+        switch currentDifficulty {
+        case .easy:
+            return [
+                GameLevel(levelNumber: 1, gridCount: 3, timeInterval: 2.5, scoreThreshold: 30),
+                GameLevel(levelNumber: 2, gridCount: 6, timeInterval: 2.0, scoreThreshold: 70),
+                GameLevel(levelNumber: 3, gridCount: 9, timeInterval: 1.5, scoreThreshold: 120)
+            ]
+        case .medium:
+            return [
+                GameLevel(levelNumber: 1, gridCount: 3, timeInterval: 1.5, scoreThreshold: 30),
+                GameLevel(levelNumber: 2, gridCount: 6, timeInterval: 1.2, scoreThreshold: 70),
+                GameLevel(levelNumber: 3, gridCount: 9, timeInterval: 0.9, scoreThreshold: 120)
+            ]
+        case .hard:
+            return [
+                GameLevel(levelNumber: 1, gridCount: 3, timeInterval: 0.8, scoreThreshold: 30),
+                GameLevel(levelNumber: 2, gridCount: 6, timeInterval: 0.6, scoreThreshold: 70),
+                GameLevel(levelNumber: 3, gridCount: 9, timeInterval: 0.4, scoreThreshold: 120)
+            ]
+        }
+    }
     
     private var timer: AnyCancellable?
     private var litTimerCount: Double = 0.0
     
-    func initializeGame() {
+    func initializeGame(difficulty: DifficultyMode = .medium) {
+        currentDifficulty = difficulty
         score = 0
         currentLevelIndex = 0
         timeRemaining = 30.0

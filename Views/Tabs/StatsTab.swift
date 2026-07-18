@@ -2,14 +2,19 @@ import SwiftUI
 
 struct StatsTab: View {
     @EnvironmentObject var statsVM: StatsVM
+    @State private var selectedDifficultyFilter: DifficultyMode = .medium
     @State private var selectedChartMode: GameMode = .tapFrenzy
     
+    private var difficultySessions: [GameSession] {
+        statsVM.sessions(for: selectedDifficultyFilter)
+    }
+    
     private var absoluteMaxScore: Int {
-        statsVM.sessions.map { $0.score }.max() ?? 0
+        statsVM.getAllTimeBest(for: selectedDifficultyFilter)
     }
     
     private var filteredSessions: [GameSession] {
-        statsVM.sessions.filter { $0.mode == selectedChartMode }
+        difficultySessions.filter { $0.mode == selectedChartMode }
     }
     
     private var chartDataItems: [GameSession] {
@@ -23,14 +28,47 @@ struct StatsTab: View {
                 
                 ScrollView {
                     VStack(spacing: 20) {
+                        
+                        // Difficulty Level Filter Bar
+                        VStack(spacing: 8) {
+                            Text("SELECT DIFFICULTY FILTER")
+                                .font(.system(size: 11, weight: .bold))
+                                .foregroundColor(.gray)
+                                .tracking(1)
+                            
+                            HStack(spacing: 8) {
+                                ForEach(DifficultyMode.allCases) { diff in
+                                    Button(action: {
+                                        withAnimation(.easeInOut(duration: 0.2)) {
+                                            selectedDifficultyFilter = diff
+                                        }
+                                    }) {
+                                        HStack(spacing: 4) {
+                                            Image(systemName: diff.iconName)
+                                                .font(.system(size: 12))
+                                            Text(diff.rawValue)
+                                                .font(.system(size: 13, weight: .bold))
+                                        }
+                                        .frame(maxWidth: .infinity)
+                                        .padding(.vertical, 8)
+                                        .foregroundColor(selectedDifficultyFilter == diff ? .white : diff.badgeColor)
+                                        .background(selectedDifficultyFilter == diff ? diff.badgeColor : Color(red: 0.13, green: 0.15, blue: 0.19))
+                                        .cornerRadius(10)
+                                    }
+                                }
+                            }
+                        }
+                        .padding(.horizontal)
+                        .padding(.top, 8)
+                        
                         HStack(spacing: 12) {
-                            ScoreBadge(title: "TOTAL MATCHES", value: "\(statsVM.sessions.count)", color: .blue)
-                            ScoreBadge(title: "ALL-TIME BEST", value: "\(absoluteMaxScore)", color: .yellow)
+                            ScoreBadge(title: "MATCHES (\(selectedDifficultyFilter.rawValue.uppercased()))", value: "\(difficultySessions.count)", color: selectedDifficultyFilter.badgeColor)
+                            ScoreBadge(title: "BEST SCORE", value: "\(absoluteMaxScore)", color: .yellow)
                         }
                         .padding(.horizontal)
                         
                         VStack(alignment: .leading, spacing: 16) {
-                            Text("Score Evolution Performance")
+                            Text("Score Evolution Performance (\(selectedDifficultyFilter.rawValue))")
                                 .font(.headline).foregroundColor(.white)
                             
                             Picker("Chart Target Mode", selection: $selectedChartMode) {
@@ -42,7 +80,7 @@ struct StatsTab: View {
                             .padding(.bottom, 8)
                             
                             if chartDataItems.isEmpty {
-                                Text("No match data logged for this mode yet.")
+                                Text("No match data logged for \(selectedChartMode.rawValue) (\(selectedDifficultyFilter.rawValue)) yet.")
                                     .font(.caption).foregroundColor(.gray)
                                     .frame(maxWidth: .infinity, minHeight: 150)
                             } else {
@@ -76,17 +114,28 @@ struct StatsTab: View {
                         .padding().background(Color(red: 0.13, green: 0.15, blue: 0.19)).cornerRadius(16).padding(.horizontal)
                         
                         VStack(alignment: .leading, spacing: 12) {
-                            Text("Recent Match Logs Summary").font(.headline).foregroundColor(.white).padding(.horizontal)
+                            Text("Recent Match Logs (\(selectedDifficultyFilter.rawValue))").font(.headline).foregroundColor(.white).padding(.horizontal)
                             
-                            if statsVM.sessions.isEmpty {
-                                Text("Play a match game loop to track historical data stats logs.")
+                            if difficultySessions.isEmpty {
+                                Text("No historical match logs recorded for \(selectedDifficultyFilter.rawValue) difficulty mode yet.")
                                     .font(.subheadline).foregroundColor(.gray)
                                     .padding().frame(maxWidth: .infinity)
                             } else {
-                                ForEach(statsVM.sessions) { session in
+                                ForEach(difficultySessions) { session in
                                     HStack {
                                         VStack(alignment: .leading, spacing: 4) {
-                                            Text(session.mode.rawValue).font(.body).bold().foregroundColor(.white)
+                                            HStack(spacing: 6) {
+                                                Text(session.mode.rawValue).font(.body).bold().foregroundColor(.white)
+                                                
+                                                Text(session.difficulty.rawValue)
+                                                    .font(.system(size: 10, weight: .bold))
+                                                    .foregroundColor(session.difficulty.badgeColor)
+                                                    .padding(.horizontal, 6)
+                                                    .padding(.vertical, 2)
+                                                    .background(session.difficulty.badgeColor.opacity(0.15))
+                                                    .cornerRadius(6)
+                                            }
+                                            
                                             Text(session.timestamp.formatted(date: .abbreviated, time: .shortened)).font(.caption2).foregroundColor(.gray)
                                         }
                                         Spacer()
@@ -101,7 +150,10 @@ struct StatsTab: View {
                 }
             }
             .navigationTitle("Performance Engine")
-            .onAppear { statsVM.loadSessions() }
+            .onAppear {
+                selectedDifficultyFilter = statsVM.selectedDifficulty
+                statsVM.loadSessions()
+            }
         }
     }
     

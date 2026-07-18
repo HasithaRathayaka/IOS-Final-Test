@@ -26,6 +26,7 @@ struct QuizRushView: View {
                     // Header Status
                     HStack {
                         ScoreBadge(title: "QUESTION", value: "\(viewModel.currentQuestionIndex + 1)/\(viewModel.questions.count)", color: .purple)
+                        ScoreBadge(title: "TIME", value: String(format: "%.1fs", viewModel.questionTimeRemaining), color: .red)
                         ScoreBadge(title: "SCORE", value: "\(viewModel.score)", color: .green)
                     }
                     .padding(.horizontal)
@@ -95,7 +96,7 @@ struct QuizRushView: View {
                 // Game Over / Results View
                 ResultView(gameName: "Quiz Rush", score: viewModel.score, accentColor: .purple) {
                     let coords = locationService.getCurrentCoordinates()
-                    statsVM.appendSession(mode: .quizRush, score: viewModel.score, lat: coords.latitude, lon: coords.longitude)
+                    statsVM.appendSession(mode: .quizRush, score: viewModel.score, lat: coords.latitude, lon: coords.longitude, difficulty: statsVM.selectedDifficulty)
                     if isDailyChallenge {
                         DailyChallengeManager.shared.markTodayAsCompleted()
                     }
@@ -105,7 +106,7 @@ struct QuizRushView: View {
         }
         .navigationBarBackButtonHidden(!viewModel.isGameOver && !viewModel.isLoading)
         .onAppear {
-            viewModel.fetchQuestions()
+            viewModel.fetchQuestions(difficulty: statsVM.selectedDifficulty)
         }
     }
     

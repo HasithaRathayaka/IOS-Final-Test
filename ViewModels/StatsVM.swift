@@ -4,6 +4,7 @@ import Combine
 
 class StatsVM: ObservableObject {
     @AppStorage("gameHistoryLog") private var historyData: String = "[]"
+    @AppStorage("selectedDifficulty") var selectedDifficulty: DifficultyMode = .medium
     @Published var sessions: [GameSession] = []
     
     init() {
@@ -19,9 +20,10 @@ class StatsVM: ObservableObject {
         }
     }
     
-    func appendSession(mode: GameMode, score: Int, lat: Double, lon: Double) {
+    func appendSession(mode: GameMode, score: Int, lat: Double, lon: Double, difficulty: DifficultyMode? = nil) {
         loadSessions()
-        let newSession = GameSession(id: UUID(), mode: mode, score: score, timestamp: Date(), latitude: lat, longitude: lon)
+        let sessionDifficulty = difficulty ?? selectedDifficulty
+        let newSession = GameSession(id: UUID(), mode: mode, score: score, timestamp: Date(), latitude: lat, longitude: lon, difficulty: sessionDifficulty)
         sessions.insert(newSession, at: 0)
         
         if let encoded = try? JSONEncoder().encode(sessions) {
@@ -29,12 +31,22 @@ class StatsVM: ObservableObject {
         }
     }
     
-    func getHighScore(for mode: GameMode) -> Int {
-        sessions.filter { $0.mode == mode }.map { $0.score }.max() ?? 0
+    func sessions(for difficulty: DifficultyMode) -> [GameSession] {
+        sessions.filter { $0.difficulty == difficulty }
     }
     
-    func getTotalGames(for mode: GameMode) -> Int {
-        sessions.filter { $0.mode == mode }.count
+    func getHighScore(for mode: GameMode, difficulty: DifficultyMode? = nil) -> Int {
+        let diff = difficulty ?? selectedDifficulty
+        return sessions.filter { $0.mode == mode && $0.difficulty == diff }.map { $0.score }.max() ?? 0
+    }
+    
+    func getTotalGames(for mode: GameMode, difficulty: DifficultyMode? = nil) -> Int {
+        let diff = difficulty ?? selectedDifficulty
+        return sessions.filter { $0.mode == mode && $0.difficulty == diff }.count
+    }
+    
+    func getAllTimeBest(for difficulty: DifficultyMode) -> Int {
+        sessions.filter { $0.difficulty == difficulty }.map { $0.score }.max() ?? 0
     }
     
     func clearAllHistory() {

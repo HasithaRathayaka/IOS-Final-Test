@@ -17,10 +17,21 @@ struct LightItUpView: View {
                         .font(.system(size: 36, weight: .black, design: .rounded))
                         .foregroundColor(.blue)
                     
+                    HStack(spacing: 6) {
+                        Image(systemName: statsVM.selectedDifficulty.iconName)
+                        Text(statsVM.selectedDifficulty.rawValue.uppercased())
+                            .font(.system(size: 12, weight: .bold))
+                    }
+                    .foregroundColor(statsVM.selectedDifficulty.badgeColor)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
+                    .background(statsVM.selectedDifficulty.badgeColor.opacity(0.15))
+                    .cornerRadius(12)
+                    
                     Text("Tap the illuminated shapes before they clear out! Speed increases per level segment.")
                         .font(.body).foregroundColor(.gray).multilineTextAlignment(.center).padding(.horizontal, 32)
                     
-                    Button(action: { viewModel.initializeGame() }) {
+                    Button(action: { viewModel.initializeGame(difficulty: statsVM.selectedDifficulty) }) {
                         Text("Start Speed Challenge")
                             .font(.headline).bold().foregroundColor(.white).padding().frame(maxWidth: .infinity).background(Color.blue).cornerRadius(14)
                     }
@@ -60,7 +71,7 @@ struct LightItUpView: View {
             } else if viewModel.isGameOver {
                 ResultView(gameName: "Light It Up", score: viewModel.score, accentColor: .blue) {
                     let coords = locationService.getCurrentCoordinates()
-                    statsVM.appendSession(mode: .lightItUp, score: viewModel.score, lat: coords.latitude, lon: coords.longitude)
+                    statsVM.appendSession(mode: .lightItUp, score: viewModel.score, lat: coords.latitude, lon: coords.longitude, difficulty: statsVM.selectedDifficulty)
                     if isDailyChallenge {
                         DailyChallengeManager.shared.markTodayAsCompleted()
                     }

@@ -43,10 +43,15 @@ class QuizRushVM: ObservableObject {
     @Published var isGameOver = false
     @Published var selectedAnswer: String? = nil
     @Published var isAnsweringBlocked = false
+    @Published var questionTimeRemaining: Double = 10.0
+    @Published var questionTotalTime: Double = 10.0
+    @Published var currentDifficulty: DifficultyMode = .medium
     
     private var cancellables = Set<AnyCancellable>()
+    private var questionTimerCancellable: AnyCancellable?
     
-    func fetchQuestions() {
+    func fetchQuestions(difficulty: DifficultyMode = .medium) {
+        currentDifficulty = difficulty
         isLoading = true
         isGameOver = false
         currentQuestionIndex = 0
@@ -54,7 +59,17 @@ class QuizRushVM: ObservableObject {
         selectedAnswer = nil
         isAnsweringBlocked = false
         
-        guard let url = URL(string: "https://opentdb.com/api.php?amount=10&type=multiple") else {
+        let difficultyParam: String
+        switch difficulty {
+        case .easy: difficultyParam = "easy"
+        case .medium: difficultyParam = "medium"
+        case .hard: difficultyParam = "hard"
+        }
+        
+        let urlString = "https://opentdb.com/api.php?amount=10&type=multiple&difficulty=\(difficultyParam)"
+        let fallbackUrlString = "https://opentdb.com/api.php?amount=10&type=multiple"
+        
+        guard let url = URL(string: urlString) ?? URL(string: fallbackUrlString) else {
             self.loadOfflineBackupQuestions()
             return
         }
@@ -84,14 +99,38 @@ class QuizRushVM: ObservableObject {
                 } else {
                     self?.questions = mapped
                     self?.isLoading = false
+                    self?.startQuestionTimer()
                 }
             })
             .store(in: &cancellables)
     }
     
+    func startQuestionTimer() {
+        questionTimerCancellable?.cancel()
+        switch currentDifficulty {
+        case .easy: questionTotalTime = 15.0
+        case .medium: questionTotalTime = 10.0
+        case .hard: questionTotalTime = 5.0
+        }
+        questionTimeRemaining = questionTotalTime
+        
+        questionTimerCancellable = Timer.publish(every: 0.1, on: .main, in: .common)
+            .autoconnect()
+            .sink { [weak self] _ in
+                guard let self = self, !self.isAnsweringBlocked, !self.isGameOver, !self.isLoading else { return }
+                if self.questionTimeRemaining > 0.1 {
+                    self.questionTimeRemaining -= 0.1
+                } else {
+                    self.questionTimeRemaining = 0
+                    self.submitAnswer("__timeout__")
+                }
+            }
+    }
+    
     func submitAnswer(_ answer: String) {
         guard !isAnsweringBlocked, currentQuestionIndex < questions.count else { return }
         
+        questionTimerCancellable?.cancel()
         isAnsweringBlocked = true
         selectedAnswer = answer
         
@@ -107,6 +146,7 @@ class QuizRushVM: ObservableObject {
             
             if self.currentQuestionIndex + 1 < self.questions.count {
                 self.currentQuestionIndex += 1
+                self.startQuestionTimer()
             } else {
                 self.isGameOver = true
             }

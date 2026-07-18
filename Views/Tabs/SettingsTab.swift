@@ -36,6 +36,65 @@ struct SettingsTab: View {
                         .padding(.top, 20)
                         .padding(.bottom, 12)
                         
+                        // Game Difficulty Selector Card
+                        VStack(alignment: .leading, spacing: 14) {
+                            HStack {
+                                Image(systemName: "speedometer")
+                                    .foregroundColor(.purple)
+                                Text("GAME DIFFICULTY MODE")
+                                    .font(.system(size: 14, weight: .bold))
+                                    .foregroundColor(.white)
+                                    .tracking(0.5)
+                            }
+                            
+                            HStack(spacing: 10) {
+                                ForEach(DifficultyMode.allCases) { mode in
+                                    Button(action: {
+                                        withAnimation(.spring(response: 0.3)) {
+                                            statsVM.selectedDifficulty = mode
+                                        }
+                                    }) {
+                                        VStack(spacing: 6) {
+                                            HStack(spacing: 4) {
+                                                Image(systemName: mode.iconName)
+                                                    .font(.system(size: 12))
+                                                Text(mode.rawValue)
+                                                    .font(.system(size: 14, weight: .bold))
+                                            }
+                                            .foregroundColor(statsVM.selectedDifficulty == mode ? .white : mode.badgeColor)
+                                            
+                                            Text(mode == .easy ? "Relaxed" : (mode == .medium ? "Standard" : "Intense"))
+                                                .font(.system(size: 10))
+                                                .foregroundColor(statsVM.selectedDifficulty == mode ? .white.opacity(0.8) : .gray)
+                                        }
+                                        .frame(maxWidth: .infinity)
+                                        .padding(.vertical, 12)
+                                        .background(
+                                            statsVM.selectedDifficulty == mode ? mode.badgeColor : Color(red: 0.12, green: 0.14, blue: 0.22)
+                                        )
+                                        .cornerRadius(12)
+                                        .overlay(
+                                            RoundedRectangle(cornerRadius: 12)
+                                                .stroke(statsVM.selectedDifficulty == mode ? Color.white.opacity(0.3) : Color.clear, lineWidth: 1)
+                                        )
+                                    }
+                                }
+                            }
+                            
+                            Text(statsVM.selectedDifficulty.descriptionText)
+                                .font(.system(size: 12))
+                                .foregroundColor(.gray)
+                                .padding(.horizontal, 4)
+                        }
+                        .padding(.all, 16)
+                        .background(Color(red: 0.08, green: 0.10, blue: 0.18))
+                        .cornerRadius(16)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 16)
+                                .stroke(Color.white.opacity(0.04), lineWidth: 1)
+                        )
+                        .padding(.horizontal)
+                        
                         // Toggle Switch Card Container
                         HStack {
                             HStack(spacing: 12) {

@@ -17,10 +17,21 @@ struct TapFrenzyView: View {
                         .font(.system(size: 36, weight: .black, design: .rounded))
                         .foregroundColor(.orange)
                     
-                    Text("Speed test! Tap the moving node as fast as possible before the 10-second timer hits zero!")
+                    HStack(spacing: 6) {
+                        Image(systemName: statsVM.selectedDifficulty.iconName)
+                        Text(statsVM.selectedDifficulty.rawValue.uppercased())
+                            .font(.system(size: 12, weight: .bold))
+                    }
+                    .foregroundColor(statsVM.selectedDifficulty.badgeColor)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
+                    .background(statsVM.selectedDifficulty.badgeColor.opacity(0.15))
+                    .cornerRadius(12)
+                    
+                    Text("Speed test! Tap the moving node as fast as possible before the \(String(format: "%.0f", viewModel.totalTime))-second timer hits zero!")
                         .font(.body).foregroundColor(.gray).multilineTextAlignment(.center).padding(.horizontal, 32)
                     
-                    Button(action: { viewModel.startGame() }) {
+                    Button(action: { viewModel.startGame(difficulty: statsVM.selectedDifficulty) }) {
                         Text("Start Speed Challenge")
                             .font(.headline).bold().foregroundColor(.white).padding().frame(maxWidth: .infinity).background(Color.orange).cornerRadius(14)
                     }
@@ -41,7 +52,7 @@ struct TapFrenzyView: View {
                         Button(action: { viewModel.registerTap() }) {
                             Circle()
                                 .fill(Color.orange)
-                                .frame(width: max(40, 90 * (viewModel.timeRemaining / 10.0)), height: max(40, 90 * (viewModel.timeRemaining / 10.0)))
+                                .frame(width: max(40, 90 * (viewModel.timeRemaining / viewModel.totalTime)), height: max(40, 90 * (viewModel.timeRemaining / viewModel.totalTime)))
                                 .shadow(color: .orange.opacity(0.6), radius: 10)
                                 .overlay(Image(systemName: "hand.tap.fill").foregroundColor(.white).font(.title3))
                         }
@@ -52,7 +63,7 @@ struct TapFrenzyView: View {
             } else if viewModel.isGameOver {
                 ResultView(gameName: "Tap Frenzy", score: viewModel.score, accentColor: .orange) {
                     let coords = locationService.getCurrentCoordinates()
-                    statsVM.appendSession(mode: .tapFrenzy, score: viewModel.score, lat: coords.latitude, lon: coords.longitude)
+                    statsVM.appendSession(mode: .tapFrenzy, score: viewModel.score, lat: coords.latitude, lon: coords.longitude, difficulty: statsVM.selectedDifficulty)
                     if isDailyChallenge {
                         DailyChallengeManager.shared.markTodayAsCompleted()
                     }
