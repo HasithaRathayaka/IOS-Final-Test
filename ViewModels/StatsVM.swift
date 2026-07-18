@@ -38,7 +38,12 @@ class StatsVM: ObservableObject {
     }
     
     func clearAllHistory() {
-        historyData = "[]"
-        sessions = []
+        DispatchQueue.main.async {
+            self.historyData = "[]"
+            self.sessions = []
+            UserDefaults.standard.removeObject(forKey: "gameHistoryLog")
+            UserDefaults.standard.synchronize()
+            self.objectWillChange.send()
+        }
     }
 }

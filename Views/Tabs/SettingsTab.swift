@@ -1,9 +1,11 @@
 import SwiftUI
 
 struct SettingsTab: View {
+    @EnvironmentObject var statsVM: StatsVM
     @State private var notificationsEnabled = true
     @State private var challengeTime = Calendar.current.date(from: DateComponents(hour: 8, minute: 0)) ?? Date()
     @State private var showResetConfirmation = false
+    @State private var showResetSuccessAlert = false
     
     private var formattedTime: String {
         let formatter = DateFormatter()
@@ -27,7 +29,7 @@ struct SettingsTab: View {
                                 .foregroundColor(.white)
                                 .tracking(1)
                             
-                            Text("UserNotifications & Reset")
+                            Text("Notifications & Reset Engine")
                                 .font(.system(size: 13, weight: .medium))
                                 .foregroundColor(.gray.opacity(0.8))
                         }
@@ -105,7 +107,7 @@ struct SettingsTab: View {
                                     .font(.system(size: 16, weight: .bold))
                                     .foregroundColor(.white)
                                 
-                                Text("Daily Challenge")
+                                Text("Reminder Schedule")
                                     .font(.system(size: 13))
                                     .foregroundColor(.gray)
                                 
@@ -150,13 +152,18 @@ struct SettingsTab: View {
                         .padding(.horizontal)
                         .alert("Reset All Performance Logs?", isPresented: $showResetConfirmation) {
                             Button("Reset Everything", role: .destructive) {
-                                // Clear persistent game keys locally
-                                UserDefaults.standard.removeObject(forKey: "saved_sessions")
-                                UserDefaults.standard.removeObject(forKey: "highScores")
+                                statsVM.clearAllHistory()
+                                DailyChallengeManager.shared.resetCompletion()
+                                showResetSuccessAlert = true
                             }
                             Button("Cancel", role: .cancel) {}
                         } message: {
-                            Text("This will permanently clear all high scores and local database logs. This operation cannot be undone.")
+                            Text("This will permanently clear all high scores, match locations, and daily challenge progress. This operation cannot be undone.")
+                        }
+                        .alert("Stats Reset Successfully", isPresented: $showResetSuccessAlert) {
+                            Button("OK", role: .cancel) {}
+                        } message: {
+                            Text("All match history, high scores, and daily challenge progress have been cleared.")
                         }
                         
                     }
@@ -166,3 +173,4 @@ struct SettingsTab: View {
         }
     }
 }
+

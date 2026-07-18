@@ -35,6 +35,15 @@ class DailyChallengeManager: ObservableObject {
         }
     }
     
+    func resetCompletion() {
+        DispatchQueue.main.async {
+            self.lastCompletedDateString = ""
+            UserDefaults.standard.removeObject(forKey: "lastCompletedDailyChallengeDate")
+            UserDefaults.standard.synchronize()
+            self.objectWillChange.send()
+        }
+    }
+    
     var todayChallenge: DailyChallengeInfo {
         let calendar = Calendar.current
         let components = calendar.dateComponents([.year, .month, .day], from: Date())
