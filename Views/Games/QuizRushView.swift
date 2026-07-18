@@ -1,10 +1,15 @@
 import SwiftUI
 
 struct QuizRushView: View {
+    var isDailyChallenge: Bool = false
+    var challengeTargetScore: Int = 0
+    var challengeBonusPoints: Int = 0
+    
     @StateObject private var viewModel = QuizRushVM()
     @EnvironmentObject var statsVM: StatsVM
     @EnvironmentObject var locationService: LocationService
     @EnvironmentObject var appSettings: AppSettings
+    @EnvironmentObject var dailyManager: DailyChallengeManager
     @Environment(\.colorScheme) var colorScheme
     @Environment(\.dismiss) var dismiss
     
@@ -98,10 +103,14 @@ struct QuizRushView: View {
                 }
                 .padding(.top)
             } else {
-                // Game Over / Results View
-                ResultView(gameName: "Quiz Rush", score: viewModel.score, accentColor: .purple) {
+                let finalScore = (isDailyChallenge && viewModel.score >= challengeTargetScore) ? (viewModel.score + challengeBonusPoints) : viewModel.score
+                
+                ResultView(gameName: "Quiz Rush", score: finalScore, accentColor: .purple) {
+                    if isDailyChallenge && viewModel.score >= challengeTargetScore {
+                        dailyManager.markTodayCompleted()
+                    }
                     let coords = locationService.getCurrentCoordinates()
-                    statsVM.appendSession(mode: .quizRush, score: viewModel.score, lat: coords.latitude, lon: coords.longitude)
+                    statsVM.appendSession(mode: .quizRush, score: finalScore, lat: coords.latitude, lon: coords.longitude)
                     dismiss()
                 }
             }

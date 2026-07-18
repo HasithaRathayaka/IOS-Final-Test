@@ -6,6 +6,7 @@ struct GameHubApp: App {
     @StateObject private var locationService = LocationService()
     @StateObject private var notificationService = NotificationService()
     @StateObject private var appSettings = AppSettings()
+    @StateObject private var dailyManager = DailyChallengeManager.shared
     
     var body: some Scene {
         WindowGroup {
@@ -14,6 +15,7 @@ struct GameHubApp: App {
                 .environmentObject(locationService)
                 .environmentObject(notificationService)
                 .environmentObject(appSettings)
+                .environmentObject(dailyManager)
                 .preferredColorScheme(appSettings.theme.colorScheme)
         }
     }

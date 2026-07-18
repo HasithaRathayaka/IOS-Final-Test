@@ -1,10 +1,15 @@
 import SwiftUI
 
 struct LightItUpView: View {
+    var isDailyChallenge: Bool = false
+    var challengeTargetScore: Int = 0
+    var challengeBonusPoints: Int = 0
+    
     @StateObject private var viewModel = LightItUpVM()
     @EnvironmentObject var statsVM: StatsVM
     @EnvironmentObject var locationService: LocationService
     @EnvironmentObject var appSettings: AppSettings
+    @EnvironmentObject var dailyManager: DailyChallengeManager
     @Environment(\.colorScheme) var colorScheme
     @Environment(\.dismiss) var dismiss
     
@@ -15,8 +20,8 @@ struct LightItUpView: View {
             if !viewModel.isGameActive && !viewModel.isGameOver {
                 VStack(spacing: 24) {
                     VStack(spacing: 8) {
-                        Text("LIGHT IT UP")
-                            .font(.system(size: 36, weight: .black, design: .rounded))
+                        Text(isDailyChallenge ? "DAILY: LIGHT IT UP" : "LIGHT IT UP")
+                            .font(.system(size: 32, weight: .black, design: .rounded))
                             .foregroundColor(.blue)
                         
                         HStack(spacing: 6) {
@@ -32,16 +37,30 @@ struct LightItUpView: View {
                         .cornerRadius(8)
                     }
                     
-                    Text("Tap the illuminated shapes before they clear out! Speed increases per level segment.")
-                        .font(.body)
-                        .foregroundColor(appSettings.secondaryTextColor(for: colorScheme))
-                        .multilineTextAlignment(.center)
-                        .padding(.horizontal, 32)
+                    if isDailyChallenge {
+                        VStack(spacing: 6) {
+                            Text("Objective: Score \(challengeTargetScore)+ Points")
+                                .font(.headline)
+                                .foregroundColor(.blue)
+                            Text("Bonus Reward: +\(challengeBonusPoints) PTS")
+                                .font(.subheadline)
+                                .foregroundColor(.green)
+                        }
+                        .padding()
+                        .background(appSettings.cardBackgroundColor(for: colorScheme))
+                        .cornerRadius(14)
+                    } else {
+                        Text("Tap the illuminated shapes before they clear out! Speed increases per level segment.")
+                            .font(.body)
+                            .foregroundColor(appSettings.secondaryTextColor(for: colorScheme))
+                            .multilineTextAlignment(.center)
+                            .padding(.horizontal, 32)
+                    }
                     
                     Button(action: {
                         viewModel.initializeGame(difficulty: appSettings.difficulty)
                     }) {
-                        Text("Start Speed Challenge")
+                        Text(isDailyChallenge ? "Start Daily Challenge" : "Start Speed Challenge")
                             .font(.headline)
                             .bold()
                             .foregroundColor(.white)
@@ -86,9 +105,14 @@ struct LightItUpView: View {
                     Spacer()
                 }
             } else if viewModel.isGameOver {
-                ResultView(gameName: "Light It Up", score: viewModel.score, accentColor: .blue) {
+                let finalScore = (isDailyChallenge && viewModel.score >= challengeTargetScore) ? (viewModel.score + challengeBonusPoints) : viewModel.score
+                
+                ResultView(gameName: "Light It Up", score: finalScore, accentColor: .blue) {
+                    if isDailyChallenge && viewModel.score >= challengeTargetScore {
+                        dailyManager.markTodayCompleted()
+                    }
                     let coords = locationService.getCurrentCoordinates()
-                    statsVM.appendSession(mode: .lightItUp, score: viewModel.score, lat: coords.latitude, lon: coords.longitude)
+                    statsVM.appendSession(mode: .lightItUp, score: finalScore, lat: coords.latitude, lon: coords.longitude)
                     dismiss()
                 }
             }

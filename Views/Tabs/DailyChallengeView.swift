@@ -2,38 +2,67 @@ import SwiftUI
 
 struct DailyChallengeView: View {
     @EnvironmentObject var appSettings: AppSettings
+    @EnvironmentObject var dailyManager: DailyChallengeManager
     @Environment(\.colorScheme) var colorScheme
     @Environment(\.dismiss) var dismiss
     
-    let gameMode: String = "Tap Frenzy"
-    let targetGoal: String = "Score 15+ Points"
-    let modifier: String = "2x Target Speed"
-    
     var body: some View {
+        let challenge = dailyManager.currentChallenge
+        
         ZStack {
             appSettings.backgroundColor(for: colorScheme).ignoresSafeArea()
             
             VStack(spacing: 20) {
                 Spacer()
                 
-                // Simplified Challenge Details Container
+                // Challenge Details Container
                 VStack(spacing: 18) {
-                    Image(systemName: "bolt.shield.fill")
-                        .font(.system(size: 42))
-                        .foregroundColor(.purple)
-                        .padding(.bottom, 4)
-                    
-                    VStack(spacing: 6) {
-                        Text("Today's Objective")
-                            .font(.title3)
-                            .fontWeight(.bold)
-                            .foregroundColor(appSettings.primaryTextColor(for: colorScheme))
+                    if dailyManager.isTodayCompleted {
+                        ZStack {
+                            Circle()
+                                .fill(Color.green.opacity(0.15))
+                                .frame(width: 72, height: 72)
+                            
+                            Image(systemName: "checkmark.seal.fill")
+                                .font(.system(size: 48))
+                                .foregroundColor(.green)
+                        }
                         
-                        Text("Complete this daily challenge to boost your performance statistics.")
-                            .font(.subheadline)
-                            .foregroundColor(appSettings.secondaryTextColor(for: colorScheme))
-                            .multilineTextAlignment(.center)
-                            .padding(.horizontal, 12)
+                        VStack(spacing: 6) {
+                            Text("CHALLENGE COMPLETED!")
+                                .font(.title3)
+                                .fontWeight(.black)
+                                .foregroundColor(.green)
+                            
+                            Text("You completed today's daily challenge and earned +\(challenge.bonusPoints) Bonus PTS!")
+                                .font(.subheadline)
+                                .foregroundColor(appSettings.secondaryTextColor(for: colorScheme))
+                                .multilineTextAlignment(.center)
+                                .padding(.horizontal, 12)
+                        }
+                    } else {
+                        ZStack {
+                            Circle()
+                                .fill(challenge.accentColor.opacity(0.15))
+                                .frame(width: 72, height: 72)
+                            
+                            Image(systemName: challenge.icon)
+                                .font(.system(size: 40))
+                                .foregroundColor(challenge.accentColor)
+                        }
+                        
+                        VStack(spacing: 6) {
+                            Text(challenge.title)
+                                .font(.title3)
+                                .fontWeight(.black)
+                                .foregroundColor(appSettings.primaryTextColor(for: colorScheme))
+                            
+                            Text("Complete today's challenge objective to earn bonus statistics and rewards!")
+                                .font(.subheadline)
+                                .foregroundColor(appSettings.secondaryTextColor(for: colorScheme))
+                                .multilineTextAlignment(.center)
+                                .padding(.horizontal, 12)
+                        }
                     }
                     
                     Divider()
@@ -45,25 +74,16 @@ struct DailyChallengeView: View {
                             Text("Game Mode")
                                 .foregroundColor(appSettings.secondaryTextColor(for: colorScheme))
                             Spacer()
-                            Text(gameMode)
+                            Text(challenge.gameMode.rawValue)
                                 .fontWeight(.semibold)
                                 .foregroundColor(appSettings.primaryTextColor(for: colorScheme))
                         }
                         
                         HStack {
-                            Text("Difficulty")
+                            Text("Objective")
                                 .foregroundColor(appSettings.secondaryTextColor(for: colorScheme))
                             Spacer()
-                            Text(appSettings.difficulty.rawValue)
-                                .fontWeight(.semibold)
-                                .foregroundColor(appSettings.difficulty.color)
-                        }
-                        
-                        HStack {
-                            Text("Target Goal")
-                                .foregroundColor(appSettings.secondaryTextColor(for: colorScheme))
-                            Spacer()
-                            Text(targetGoal)
+                            Text(challenge.objective)
                                 .fontWeight(.semibold)
                                 .foregroundColor(appSettings.primaryTextColor(for: colorScheme))
                         }
@@ -72,9 +92,27 @@ struct DailyChallengeView: View {
                             Text("Modifier")
                                 .foregroundColor(appSettings.secondaryTextColor(for: colorScheme))
                             Spacer()
-                            Text(modifier)
+                            Text(challenge.modifier)
                                 .fontWeight(.semibold)
                                 .foregroundColor(.yellow)
+                        }
+                        
+                        HStack {
+                            Text("Reward Bonus")
+                                .foregroundColor(appSettings.secondaryTextColor(for: colorScheme))
+                            Spacer()
+                            Text("+\(challenge.bonusPoints) PTS")
+                                .fontWeight(.bold)
+                                .foregroundColor(.green)
+                        }
+                        
+                        HStack {
+                            Text("Next Challenge Reset")
+                                .foregroundColor(appSettings.secondaryTextColor(for: colorScheme))
+                            Spacer()
+                            Text(dailyManager.timeUntilResetFormatted)
+                                .font(.system(size: 13, weight: .bold, design: .monospaced))
+                                .foregroundColor(.orange)
                         }
                     }
                     .font(.subheadline)
@@ -82,27 +120,29 @@ struct DailyChallengeView: View {
                 }
                 .padding(20)
                 .background(appSettings.cardBackgroundColor(for: colorScheme))
-                .cornerRadius(18)
+                .cornerRadius(20)
                 .overlay(
-                    RoundedRectangle(cornerRadius: 18)
-                        .stroke(appSettings.cardBorderColor(for: colorScheme), lineWidth: 1)
+                    RoundedRectangle(cornerRadius: 20)
+                        .stroke(dailyManager.isTodayCompleted ? Color.green.opacity(0.4) : appSettings.cardBorderColor(for: colorScheme), lineWidth: dailyManager.isTodayCompleted ? 2 : 1)
                 )
                 .padding(.horizontal)
                 
                 Spacer()
                 
-                NavigationLink(destination: TapFrenzyView()) {
+                NavigationLink(destination: challengeDestinationView(for: challenge)) {
                     HStack {
-                        Text("Start Challenge")
+                        Text(dailyManager.isTodayCompleted ? "Replay Today's Challenge" : "Start Daily Challenge")
                             .font(.headline)
-                        Image(systemName: "play.fill")
+                            .fontWeight(.bold)
+                        Image(systemName: dailyManager.isTodayCompleted ? "arrow.clockwise" : "play.fill")
                             .font(.subheadline)
                     }
                     .foregroundColor(.white)
-                    .padding(.vertical, 12)
+                    .padding(.vertical, 14)
                     .frame(maxWidth: .infinity)
-                    .background(Color.purple)
-                    .cornerRadius(14)
+                    .background(dailyManager.isTodayCompleted ? Color.gray : challenge.accentColor)
+                    .cornerRadius(16)
+                    .shadow(color: (dailyManager.isTodayCompleted ? Color.gray : challenge.accentColor).opacity(0.4), radius: 8)
                 }
                 .padding(.horizontal)
                 .padding(.bottom, 16)
@@ -110,5 +150,17 @@ struct DailyChallengeView: View {
         }
         .navigationTitle("Daily Challenge")
         .navigationBarTitleDisplayMode(.inline)
+    }
+    
+    @ViewBuilder
+    private func challengeDestinationView(for challenge: DailyChallengeItem) -> some View {
+        switch challenge.gameMode {
+        case .tapFrenzy:
+            TapFrenzyView(isDailyChallenge: true, challengeTargetScore: challenge.targetScore, challengeBonusPoints: challenge.bonusPoints)
+        case .lightItUp:
+            LightItUpView(isDailyChallenge: true, challengeTargetScore: challenge.targetScore, challengeBonusPoints: challenge.bonusPoints)
+        case .quizRush:
+            QuizRushView(isDailyChallenge: true, challengeTargetScore: challenge.targetScore, challengeBonusPoints: challenge.bonusPoints)
+        }
     }
 }

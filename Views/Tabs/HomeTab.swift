@@ -3,9 +3,12 @@ import SwiftUI
 struct HomeTab: View {
     @EnvironmentObject var statsVM: StatsVM
     @EnvironmentObject var appSettings: AppSettings
+    @EnvironmentObject var dailyManager: DailyChallengeManager
     @Environment(\.colorScheme) var colorScheme
     
     var body: some View {
+        let challenge = dailyManager.currentChallenge
+        
         NavigationStack {
             ZStack {
                 appSettings.backgroundColor(for: colorScheme).ignoresSafeArea()
@@ -111,61 +114,70 @@ struct HomeTab: View {
                         // Daily Challenge Dashboard Card
                         ZStack(alignment: .top) {
                             VStack(spacing: 8) {
-                                Text("DAILY CHALLENGE")
+                                Text(dailyManager.isTodayCompleted ? "CHALLENGE COMPLETED" : "TODAY'S DAILY CHALLENGE")
                                     .font(.system(size: 10, weight: .bold))
-                                    .foregroundColor(appSettings.secondaryTextColor(for: colorScheme))
+                                    .foregroundColor(dailyManager.isTodayCompleted ? .green : appSettings.secondaryTextColor(for: colorScheme))
                                     .tracking(1.5)
                                     .padding(.top, 16)
                                 
-                                Text("YOUR DAILY CHALLENGE")
-                                    .font(.system(size: 18, weight: .black, design: .rounded))
-                                    .foregroundColor(appSettings.primaryTextColor(for: colorScheme))
+                                Text(dailyManager.isTodayCompleted ? "YOUR DAILY CHALLENGE HAS BEEN COMPLETED!" : challenge.title.uppercased())
+                                    .font(.system(size: 16, weight: .black, design: .rounded))
+                                    .foregroundColor(dailyManager.isTodayCompleted ? .green : appSettings.primaryTextColor(for: colorScheme))
+                                    .multilineTextAlignment(.center)
+                                    .padding(.horizontal, 8)
                                 
                                 HStack(spacing: 10) {
-                                    Text("Tap Frenzy • 100 PTS BONUS")
+                                    Text(dailyManager.isTodayCompleted ? "Bonus Awarded: +\(challenge.bonusPoints) PTS" : "\(challenge.gameMode.rawValue) • \(challenge.objective)")
                                         .font(.system(size: 11, weight: .bold))
                                         .foregroundColor(appSettings.secondaryTextColor(for: colorScheme))
                                     
-                                    Text("Ends: 24:00h")
-                                        .font(.system(size: 11))
-                                        .foregroundColor(appSettings.secondaryTextColor(for: colorScheme).opacity(0.8))
+                                    Text("Resets in: \(dailyManager.timeUntilResetFormatted)")
+                                        .font(.system(size: 11, weight: .medium))
+                                        .foregroundColor(.orange)
                                 }
                                 .padding(.bottom, 2)
                                 
                                 // Action Button
                                 NavigationLink(destination: DailyChallengeView()) {
                                     HStack(spacing: 6) {
-                                        Text("Start Now")
-                                            .font(.system(size: 14, weight: .bold))
-                                        Image(systemName: "arrow.right")
-                                            .font(.system(size: 12, weight: .bold))
+                                        if dailyManager.isTodayCompleted {
+                                            Image(systemName: "checkmark.circle.fill")
+                                                .font(.system(size: 13, weight: .bold))
+                                            Text("View Completed Challenge")
+                                                .font(.system(size: 14, weight: .bold))
+                                        } else {
+                                            Text("Start Challenge")
+                                                .font(.system(size: 14, weight: .bold))
+                                            Image(systemName: "arrow.right")
+                                                .font(.system(size: 12, weight: .bold))
+                                        }
                                     }
                                     .foregroundColor(.white)
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 10)
-                                    .background(Color(red: 0.35, green: 0.22, blue: 0.75))
+                                    .background(dailyManager.isTodayCompleted ? Color.green : Color(red: 0.35, green: 0.22, blue: 0.75))
                                     .cornerRadius(18)
                                 }
                             }
                             .padding(14)
-                            .background(appSettings.cardBackgroundColor(for: colorScheme))
+                            .background(dailyManager.isTodayCompleted ? Color.green.opacity(0.08) : appSettings.cardBackgroundColor(for: colorScheme))
                             .cornerRadius(20)
                             .overlay(
                                 RoundedRectangle(cornerRadius: 20)
-                                    .stroke(appSettings.cardBorderColor(for: colorScheme), lineWidth: 1)
+                                    .stroke(dailyManager.isTodayCompleted ? Color.green.opacity(0.4) : appSettings.cardBorderColor(for: colorScheme), lineWidth: dailyManager.isTodayCompleted ? 1.5 : 1)
                             )
                             .padding(.top, 16)
                             
-                            // Floating Trophy Badge
+                            // Floating Trophy / Checkmark Badge
                             ZStack {
                                 Circle()
-                                    .fill(Color(red: 0.35, green: 0.22, blue: 0.75))
+                                    .fill(dailyManager.isTodayCompleted ? Color.green : Color(red: 0.35, green: 0.22, blue: 0.75))
                                     .frame(width: 42, height: 42)
                                     .shadow(color: .black.opacity(0.2), radius: 4)
                                 
-                                Image(systemName: "trophy.fill")
+                                Image(systemName: dailyManager.isTodayCompleted ? "checkmark.seal.fill" : "trophy.fill")
                                     .font(.system(size: 16))
-                                    .foregroundColor(.orange)
+                                    .foregroundColor(dailyManager.isTodayCompleted ? .white : .orange)
                             }
                             .offset(y: -2)
                         }

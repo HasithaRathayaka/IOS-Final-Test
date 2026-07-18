@@ -30,6 +30,7 @@
 		E7B27D4A3000BC9D00CABA2D /* TapFrenzyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7B27D2B3000BC9D00CABA2D /* TapFrenzyView.swift */; };
 		E7B27D4C3000E40700CABA2D /* DailyChallengeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7B27D4B3000E3FD00CABA2D /* DailyChallengeView.swift */; };
 		E7B27D503000E50000CABA2D /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7B27D4F3000E50000CABA2D /* AppSettings.swift */; };
+		E7B27D523000E60000CABA2D /* DailyChallenge.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7B27D513000E60000CABA2D /* DailyChallenge.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -57,6 +58,7 @@
 		E7B27D333000BC9D00CABA2D /* StatsTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsTab.swift; sourceTree = "<group>"; };
 		E7B27D4B3000E3FD00CABA2D /* DailyChallengeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyChallengeView.swift; sourceTree = "<group>"; };
 		E7B27D4F3000E50000CABA2D /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
+		E7B27D513000E60000CABA2D /* DailyChallenge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyChallenge.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -107,6 +109,7 @@
 				E7B27D1E3000BC9D00CABA2D /* GameSession.swift */,
 				E7B27D1F3000BC9D00CABA2D /* TriviaQuestion.swift */,
 				E7B27D4F3000E50000CABA2D /* AppSettings.swift */,
+				E7B27D513000E60000CABA2D /* DailyChallenge.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -266,6 +269,7 @@
 				E7B27D493000BC9D00CABA2D /* ScoreBadge.swift in Sources */,
 				E7B27D4A3000BC9D00CABA2D /* TapFrenzyView.swift in Sources */,
 				E7B27D503000E50000CABA2D /* AppSettings.swift in Sources */,
+				E7B27D523000E60000CABA2D /* DailyChallenge.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

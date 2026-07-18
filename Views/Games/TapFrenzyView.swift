@@ -1,10 +1,15 @@
 import SwiftUI
 
 struct TapFrenzyView: View {
+    var isDailyChallenge: Bool = false
+    var challengeTargetScore: Int = 0
+    var challengeBonusPoints: Int = 0
+    
     @StateObject private var viewModel = TapFrenzyVM()
     @EnvironmentObject var statsVM: StatsVM
     @EnvironmentObject var locationService: LocationService
     @EnvironmentObject var appSettings: AppSettings
+    @EnvironmentObject var dailyManager: DailyChallengeManager
     @Environment(\.colorScheme) var colorScheme
     @Environment(\.dismiss) var dismiss
     
@@ -15,8 +20,8 @@ struct TapFrenzyView: View {
             if !viewModel.isGameActive && !viewModel.isGameOver {
                 VStack(spacing: 24) {
                     VStack(spacing: 8) {
-                        Text("TAP FRENZY")
-                            .font(.system(size: 36, weight: .black, design: .rounded))
+                        Text(isDailyChallenge ? "DAILY: TAP FRENZY" : "TAP FRENZY")
+                            .font(.system(size: 32, weight: .black, design: .rounded))
                             .foregroundColor(.orange)
                         
                         HStack(spacing: 6) {
@@ -32,16 +37,30 @@ struct TapFrenzyView: View {
                         .cornerRadius(8)
                     }
                     
-                    Text("Speed test! Tap the moving node as fast as possible before the \(Int(appSettings.difficulty.tapFrenzyDuration))-second timer hits zero!")
-                        .font(.body)
-                        .foregroundColor(appSettings.secondaryTextColor(for: colorScheme))
-                        .multilineTextAlignment(.center)
-                        .padding(.horizontal, 32)
+                    if isDailyChallenge {
+                        VStack(spacing: 6) {
+                            Text("Objective: Score \(challengeTargetScore)+ Points")
+                                .font(.headline)
+                                .foregroundColor(.orange)
+                            Text("Bonus Reward: +\(challengeBonusPoints) PTS")
+                                .font(.subheadline)
+                                .foregroundColor(.green)
+                        }
+                        .padding()
+                        .background(appSettings.cardBackgroundColor(for: colorScheme))
+                        .cornerRadius(14)
+                    } else {
+                        Text("Speed test! Tap the moving node as fast as possible before the \(Int(appSettings.difficulty.tapFrenzyDuration))-second timer hits zero!")
+                            .font(.body)
+                            .foregroundColor(appSettings.secondaryTextColor(for: colorScheme))
+                            .multilineTextAlignment(.center)
+                            .padding(.horizontal, 32)
+                    }
                     
                     Button(action: {
                         viewModel.startGame(difficulty: appSettings.difficulty)
                     }) {
-                        Text("Start Speed Challenge")
+                        Text(isDailyChallenge ? "Start Daily Challenge" : "Start Speed Challenge")
                             .font(.headline)
                             .bold()
                             .foregroundColor(.white)
@@ -79,9 +98,14 @@ struct TapFrenzyView: View {
                     }
                 }
             } else if viewModel.isGameOver {
-                ResultView(gameName: "Tap Frenzy", score: viewModel.score, accentColor: .orange) {
+                let finalScore = (isDailyChallenge && viewModel.score >= challengeTargetScore) ? (viewModel.score + challengeBonusPoints) : viewModel.score
+                
+                ResultView(gameName: "Tap Frenzy", score: finalScore, accentColor: .orange) {
+                    if isDailyChallenge && viewModel.score >= challengeTargetScore {
+                        dailyManager.markTodayCompleted()
+                    }
                     let coords = locationService.getCurrentCoordinates()
-                    statsVM.appendSession(mode: .tapFrenzy, score: viewModel.score, lat: coords.latitude, lon: coords.longitude)
+                    statsVM.appendSession(mode: .tapFrenzy, score: finalScore, lat: coords.latitude, lon: coords.longitude)
                     dismiss()
                 }
             }
