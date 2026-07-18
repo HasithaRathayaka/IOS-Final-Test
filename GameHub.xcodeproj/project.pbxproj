@@ -31,6 +31,9 @@
 		E7B27D4C3000E40700CABA2D /* DailyChallengeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7B27D4B3000E3FD00CABA2D /* DailyChallengeView.swift */; };
 		E7B27D503000E50000CABA2D /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7B27D4F3000E50000CABA2D /* AppSettings.swift */; };
 		E7B27D523000E60000CABA2D /* DailyChallenge.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7B27D513000E60000CABA2D /* DailyChallenge.swift */; };
+		E7B27D543000E70000CABA2D /* CustomTabBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7B27D533000E70000CABA2D /* CustomTabBar.swift */; };
+		E7B27D563000E70000CABA2D /* GameCenterRowCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7B27D553000E70000CABA2D /* GameCenterRowCard.swift */; };
+		E7B27D583000E70000CABA2D /* GameCenterGradientCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7B27D573000E70000CABA2D /* GameCenterGradientCard.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -59,6 +62,9 @@
 		E7B27D4B3000E3FD00CABA2D /* DailyChallengeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyChallengeView.swift; sourceTree = "<group>"; };
 		E7B27D4F3000E50000CABA2D /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
 		E7B27D513000E60000CABA2D /* DailyChallenge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyChallenge.swift; sourceTree = "<group>"; };
+		E7B27D533000E70000CABA2D /* CustomTabBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomTabBar.swift; sourceTree = "<group>"; };
+		E7B27D553000E70000CABA2D /* GameCenterRowCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameCenterRowCard.swift; sourceTree = "<group>"; };
+		E7B27D573000E70000CABA2D /* GameCenterGradientCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameCenterGradientCard.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -149,6 +155,9 @@
 			children = (
 				E7B27D2D3000BC9D00CABA2D /* ResultView.swift */,
 				E7B27D2E3000BC9D00CABA2D /* ScoreBadge.swift */,
+				E7B27D533000E70000CABA2D /* CustomTabBar.swift */,
+				E7B27D553000E70000CABA2D /* GameCenterRowCard.swift */,
+				E7B27D573000E70000CABA2D /* GameCenterGradientCard.swift */,
 			);
 			path = Shared;
 			sourceTree = "<group>";
@@ -270,6 +279,9 @@
 				E7B27D4A3000BC9D00CABA2D /* TapFrenzyView.swift in Sources */,
 				E7B27D503000E50000CABA2D /* AppSettings.swift in Sources */,
 				E7B27D523000E60000CABA2D /* DailyChallenge.swift in Sources */,
+				E7B27D543000E70000CABA2D /* CustomTabBar.swift in Sources */,
+				E7B27D563000E70000CABA2D /* GameCenterRowCard.swift in Sources */,
+				E7B27D583000E70000CABA2D /* GameCenterGradientCard.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -24,33 +24,26 @@ struct GameHubApp: App {
 struct MainContainerView: View {
     @EnvironmentObject var appSettings: AppSettings
     @Environment(\.colorScheme) var colorScheme
+    @State private var selectedTab: TabItem = .home
     
     var body: some View {
-        TabView {
-            HomeTab()
-                .tabItem { Label("Home", systemImage: "gamecontroller.fill") }
+        ZStack(alignment: .bottom) {
+            Group {
+                switch selectedTab {
+                case .home:
+                    HomeTab()
+                case .stats:
+                    StatsTab()
+                case .map:
+                    MapTab()
+                case .settings:
+                    SettingsTab()
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             
-            StatsTab()
-                .tabItem { Label("Stats", systemImage: "chart.bar.fill") }
-            
-            MapTab()
-                .tabItem { Label("Map", systemImage: "map.fill") }
-            
-            SettingsTab()
-                .tabItem { Label("Settings", systemImage: "gearshape.fill") }
+            CustomTabBar(selectedTab: $selectedTab)
         }
-        .tint(.purple)
-        .onAppear {
-            updateTabAppearance()
-        }
-        .onChange(of: appSettings.themeRaw) { _ in
-            updateTabAppearance()
-        }
-    }
-    
-    private func updateTabAppearance() {
-        let isDark = appSettings.theme == .dark || (appSettings.theme == .system && colorScheme == .dark)
-        UITabBar.appearance().unselectedItemTintColor = isDark ? UIColor.gray : UIColor.systemGray
-        UITabBar.appearance().backgroundColor = isDark ? UIColor(red: 0.10, green: 0.12, blue: 0.20, alpha: 1.0) : UIColor(red: 0.96, green: 0.96, blue: 0.98, alpha: 1.0)
+        .ignoresSafeArea(.keyboard, edges: .bottom)
     }
 }

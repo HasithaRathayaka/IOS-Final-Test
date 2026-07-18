@@ -239,7 +239,7 @@ struct SettingsTab: View {
                         }
                         
                     }
-                    .padding(.bottom, 24)
+                    .padding(.bottom, 90)
                 }
             }
         }

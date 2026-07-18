@@ -12,52 +12,80 @@ struct HomeTab: View {
         NavigationStack {
             ZStack {
                 appSettings.backgroundColor(for: colorScheme).ignoresSafeArea()
-
-                VStack {
-                    Circle()
-                        .fill(Color.purple.opacity(0.08))
-                        .frame(width: 350, height: 350)
-                        .blur(radius: 70)
-                        .offset(y: -100)
-                    Spacer()
-                }
-                .ignoresSafeArea()
                 
                 ScrollView(showsIndicators: false) {
-                    VStack(spacing: 16) {
-                
-                        // Header Section
-                        VStack(spacing: 4) {
-                            Image(systemName: "gamecontroller.fill")
-                                .font(.system(size: 24))
-                                .foregroundStyle(
-                                    LinearGradient(colors: [Color.blue, Color.purple], startPoint: .topLeading, endPoint: .bottomTrailing)
-                                )
-                                .shadow(color: .purple.opacity(0.4), radius: 8)
-                            
-                            HStack(spacing: 6) {
-                                Text("GAME")
-                                    .font(.system(size: 22, weight: .black))
+                    VStack(alignment: .leading, spacing: 22) {
+                        
+                        // Header Bar with User Avatar Badge (Apple Game Center Style)
+                        HStack {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Library")
+                                    .font(.system(size: 34, weight: .black, design: .default))
                                     .foregroundColor(appSettings.primaryTextColor(for: colorScheme))
-                                Text("HUB")
-                                    .font(.system(size: 22, weight: .black))
-                                    .foregroundColor(Color(red: 0.45, green: 0.35, blue: 0.9))
                             }
                             
-                            Text("Play. Track. Challenge.")
-                                .font(.system(size: 12, weight: .medium))
-                                .foregroundColor(appSettings.secondaryTextColor(for: colorScheme))
+                            Spacer()
+                            
+                            // User Profile Avatar Badge
+                            ZStack(alignment: .topTrailing) {
+                                ZStack {
+                                    Circle()
+                                        .fill(LinearGradient(colors: [Color.pink, Color.purple], startPoint: .topLeading, endPoint: .bottomTrailing))
+                                        .frame(width: 44, height: 44)
+                                    
+                                    Image(systemName: "person.crop.circle.fill")
+                                        .font(.system(size: 38))
+                                        .foregroundColor(.white.opacity(0.9))
+                                }
+                                
+                                Circle()
+                                    .fill(Color.green)
+                                    .frame(width: 12, height: 12)
+                                    .overlay(
+                                        Circle().stroke(appSettings.backgroundColor(for: colorScheme), lineWidth: 2)
+                                    )
+                            }
                         }
-                        .padding(.top, 4)
+                        .padding(.horizontal)
+                        .padding(.top, 12)
                         
-                        // Active Difficulty Quick Bar
-                        VStack(spacing: 8) {
+                        // Apple Game Center Style Quick Category Rows
+                        VStack(spacing: 10) {
+                            GameCenterRowCard(
+                                title: "Arcade Games",
+                                subtitle: "\(GameMode.allCases.count) Mini Games Added",
+                                iconName: "gamecontroller.fill",
+                                iconGradient: [Color(red: 1.0, green: 0.2, blue: 0.35), Color(red: 0.85, green: 0.1, blue: 0.25)]
+                            )
+                            
+                            NavigationLink(destination: DailyChallengeView()) {
+                                GameCenterRowCard(
+                                    title: "Daily Events",
+                                    subtitle: dailyManager.isTodayCompleted ? "Today's Challenge Completed ✓" : challenge.title,
+                                    iconName: "calendar.badge.clock",
+                                    iconGradient: [Color(red: 1.0, green: 0.58, blue: 0.0), Color(red: 0.95, green: 0.4, blue: 0.0)]
+                                )
+                            }
+                            
+                            NavigationLink(destination: StatsTab()) {
+                                GameCenterRowCard(
+                                    title: "Achievements & Leaderboard",
+                                    subtitle: "\(statsVM.sessions.count) Matches Logged",
+                                    iconName: "trophy.fill",
+                                    iconGradient: [Color(red: 0.0, green: 0.48, blue: 1.0), Color(red: 0.0, green: 0.35, blue: 0.85)]
+                                )
+                            }
+                        }
+                        .padding(.horizontal)
+                        
+                        // Active Difficulty Quick Bar Card
+                        VStack(alignment: .leading, spacing: 10) {
                             HStack {
                                 HStack(spacing: 6) {
                                     Image(systemName: "gauge.with.dots.needle.50percent")
-                                        .font(.system(size: 13, weight: .semibold))
+                                        .font(.system(size: 13, weight: .bold))
                                         .foregroundColor(.purple)
-                                    Text("DIFFICULTY MODE")
+                                    Text("DIFFICULTY PREFERENCE")
                                         .font(.system(size: 11, weight: .bold))
                                         .foregroundColor(appSettings.secondaryTextColor(for: colorScheme))
                                         .tracking(1)
@@ -67,11 +95,11 @@ struct HomeTab: View {
                                 
                                 Text(appSettings.difficulty.rawValue)
                                     .font(.system(size: 11, weight: .bold))
-                                    .padding(.horizontal, 8)
-                                    .padding(.vertical, 3)
+                                    .padding(.horizontal, 10)
+                                    .padding(.vertical, 4)
                                     .background(appSettings.difficulty.color.opacity(0.15))
                                     .foregroundColor(appSettings.difficulty.color)
-                                    .cornerRadius(6)
+                                    .cornerRadius(8)
                             }
                             
                             HStack(spacing: 8) {
@@ -90,198 +118,88 @@ struct HomeTab: View {
                                                 .font(.system(size: 12, weight: .bold))
                                         }
                                         .frame(maxWidth: .infinity)
-                                        .padding(.vertical, 7)
-                                        .background(isSelected ? mode.color : appSettings.cardBackgroundColor(for: colorScheme).opacity(0.5))
+                                        .padding(.vertical, 8)
+                                        .background(isSelected ? mode.color : appSettings.cardBackgroundColor(for: colorScheme).opacity(0.6))
                                         .foregroundColor(isSelected ? .white : appSettings.primaryTextColor(for: colorScheme))
-                                        .cornerRadius(10)
+                                        .cornerRadius(12)
                                         .overlay(
-                                            RoundedRectangle(cornerRadius: 10)
+                                            RoundedRectangle(cornerRadius: 12)
                                                 .stroke(isSelected ? mode.color : appSettings.cardBorderColor(for: colorScheme), lineWidth: isSelected ? 1.5 : 1)
                                         )
                                     }
                                 }
                             }
                         }
-                        .padding(12)
+                        .padding(14)
                         .background(appSettings.cardBackgroundColor(for: colorScheme))
-                        .cornerRadius(16)
+                        .cornerRadius(18)
                         .overlay(
-                            RoundedRectangle(cornerRadius: 16)
+                            RoundedRectangle(cornerRadius: 18)
                                 .stroke(appSettings.cardBorderColor(for: colorScheme), lineWidth: 1)
                         )
                         .padding(.horizontal)
                         
-                        // Daily Challenge Dashboard Card
-                        ZStack(alignment: .top) {
-                            VStack(spacing: 8) {
-                                Text(dailyManager.isTodayCompleted ? "CHALLENGE COMPLETED" : "TODAY'S DAILY CHALLENGE")
-                                    .font(.system(size: 10, weight: .bold))
-                                    .foregroundColor(dailyManager.isTodayCompleted ? .green : appSettings.secondaryTextColor(for: colorScheme))
-                                    .tracking(1.5)
-                                    .padding(.top, 16)
-                                
-                                Text(dailyManager.isTodayCompleted ? "YOUR DAILY CHALLENGE HAS BEEN COMPLETED!" : challenge.title.uppercased())
-                                    .font(.system(size: 16, weight: .black, design: .rounded))
-                                    .foregroundColor(dailyManager.isTodayCompleted ? .green : appSettings.primaryTextColor(for: colorScheme))
-                                    .multilineTextAlignment(.center)
-                                    .padding(.horizontal, 8)
-                                
-                                HStack(spacing: 10) {
-                                    Text(dailyManager.isTodayCompleted ? "Bonus Awarded: +\(challenge.bonusPoints) PTS" : "\(challenge.gameMode.rawValue) • \(challenge.objective)")
-                                        .font(.system(size: 11, weight: .bold))
-                                        .foregroundColor(appSettings.secondaryTextColor(for: colorScheme))
-                                    
-                                    Text("Resets in: \(dailyManager.timeUntilResetFormatted)")
-                                        .font(.system(size: 11, weight: .medium))
-                                        .foregroundColor(.orange)
-                                }
-                                .padding(.bottom, 2)
-                                
-                                // Action Button
-                                NavigationLink(destination: DailyChallengeView()) {
-                                    HStack(spacing: 6) {
-                                        if dailyManager.isTodayCompleted {
-                                            Image(systemName: "checkmark.circle.fill")
-                                                .font(.system(size: 13, weight: .bold))
-                                            Text("View Completed Challenge")
-                                                .font(.system(size: 14, weight: .bold))
-                                        } else {
-                                            Text("Start Challenge")
-                                                .font(.system(size: 14, weight: .bold))
-                                            Image(systemName: "arrow.right")
-                                                .font(.system(size: 12, weight: .bold))
-                                        }
-                                    }
-                                    .foregroundColor(.white)
-                                    .frame(maxWidth: .infinity)
-                                    .padding(.vertical, 10)
-                                    .background(dailyManager.isTodayCompleted ? Color.green : Color(red: 0.35, green: 0.22, blue: 0.75))
-                                    .cornerRadius(18)
-                                }
-                            }
-                            .padding(14)
-                            .background(dailyManager.isTodayCompleted ? Color.green.opacity(0.08) : appSettings.cardBackgroundColor(for: colorScheme))
-                            .cornerRadius(20)
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 20)
-                                    .stroke(dailyManager.isTodayCompleted ? Color.green.opacity(0.4) : appSettings.cardBorderColor(for: colorScheme), lineWidth: dailyManager.isTodayCompleted ? 1.5 : 1)
-                            )
-                            .padding(.top, 16)
-                            
-                            // Floating Trophy / Checkmark Badge
-                            ZStack {
-                                Circle()
-                                    .fill(dailyManager.isTodayCompleted ? Color.green : Color(red: 0.35, green: 0.22, blue: 0.75))
-                                    .frame(width: 42, height: 42)
-                                    .shadow(color: .black.opacity(0.2), radius: 4)
-                                
-                                Image(systemName: dailyManager.isTodayCompleted ? "checkmark.seal.fill" : "trophy.fill")
-                                    .font(.system(size: 16))
-                                    .foregroundColor(dailyManager.isTodayCompleted ? .white : .orange)
-                            }
-                            .offset(y: -2)
-                        }
-                        .padding(.horizontal)
-                        
-                        // Section Header
+                        // "Your Games" Section Header
                         HStack {
-                            Text("GAME MODES")
-                                .font(.system(size: 12, weight: .bold))
-                                .foregroundColor(appSettings.secondaryTextColor(for: colorScheme))
-                                .tracking(1)
+                            Text("Your Games")
+                                .font(.system(size: 22, weight: .bold))
+                                .foregroundColor(appSettings.primaryTextColor(for: colorScheme))
+                            
                             Spacer()
+                            
+                            Image(systemName: "line.3.horizontal.decrease.circle")
+                                .font(.system(size: 20))
+                                .foregroundColor(appSettings.secondaryTextColor(for: colorScheme))
                         }
                         .padding(.horizontal)
-                        .padding(.top, 2)
+                        .padding(.top, 4)
                         
-                        // Game Modes List
-                        VStack(spacing: 10) {
-                            // Tap Frenzy
+                        // Vibrant Game Center Gradient Featured Cards (Matching Photo Screen 2)
+                        VStack(spacing: 14) {
+                            // Tap Frenzy Card (Amber / Gold Gradient)
                             NavigationLink(destination: TapFrenzyView()) {
-                                VisualGameCard(
+                                GameCenterGradientCard(
                                     title: "Tap Frenzy",
-                                    subtitle: "Test your tapping speed (\(appSettings.difficulty.rawValue))",
+                                    subtitle: "Reflex reaction speed test",
+                                    statusText: "Active Difficulty: \(appSettings.difficulty.rawValue) • \(Int(appSettings.difficulty.tapFrenzyDuration))s Limit",
+                                    buttonText: "Play",
                                     iconName: "hand.tap.fill",
-                                    iconColor: .orange
+                                    gradientColors: [Color(red: 1.0, green: 0.58, blue: 0.0), Color(red: 0.95, green: 0.35, blue: 0.0)],
+                                    action: {}
                                 )
                             }
                             
-                            // Light It Up
+                            // Light It Up Card (Royal Violet / Magenta Gradient)
                             NavigationLink(destination: LightItUpView()) {
-                                VisualGameCard(
+                                GameCenterGradientCard(
                                     title: "Light It Up",
-                                    subtitle: "Light up the board (\(appSettings.difficulty.rawValue))",
+                                    subtitle: "Illuminated grid pattern challenge",
+                                    statusText: "Level progression • \(appSettings.difficulty.rawValue) speed multiplier",
+                                    buttonText: "Play",
                                     iconName: "lightbulb.fill",
-                                    iconColor: .blue
+                                    gradientColors: [Color(red: 0.55, green: 0.15, blue: 0.85), Color(red: 0.3, green: 0.05, blue: 0.55)],
+                                    action: {}
                                 )
                             }
                             
-                            // Quiz Rush
+                            // Quiz Rush Card (Crimson Rose / Ruby Gradient)
                             NavigationLink(destination: QuizRushView()) {
-                                VisualGameCard(
+                                GameCenterGradientCard(
                                     title: "Quiz Rush",
-                                    subtitle: "Answer. Score. Win! (\(appSettings.difficulty.rawValue))",
+                                    subtitle: "Live general knowledge trivia",
+                                    statusText: "+\(appSettings.difficulty.quizRushPointsPerQuestion) PTS per answer • \(appSettings.difficulty.rawValue) Mode",
+                                    buttonText: "Play",
                                     iconName: "pencil.and.outline",
-                                    iconColor: .purple
+                                    gradientColors: [Color(red: 0.85, green: 0.1, blue: 0.4), Color(red: 0.5, green: 0.05, blue: 0.3)],
+                                    action: {}
                                 )
                             }
                         }
                         .padding(.horizontal)
+                        .padding(.bottom, 90) // Extra padding for custom floating tab bar
                     }
-                    .padding(.bottom, 16)
                 }
             }
         }
-    }
-}
-
-// Game Card Sub-Component
-struct VisualGameCard: View {
-    @EnvironmentObject var appSettings: AppSettings
-    @Environment(\.colorScheme) var colorScheme
-    
-    let title: String
-    let subtitle: String
-    let iconName: String
-    let iconColor: Color
-    
-    var body: some View {
-        HStack(spacing: 14) {
-            // Icon
-            ZStack {
-                RoundedRectangle(cornerRadius: 10)
-                    .fill(iconColor.opacity(0.15))
-                    .frame(width: 42, height: 42)
-                
-                Image(systemName: iconName)
-                    .font(.system(size: 18))
-                    .foregroundColor(iconColor)
-            }
-            
-            // Text
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                    .font(.system(size: 15, weight: .bold))
-                    .foregroundColor(appSettings.primaryTextColor(for: colorScheme))
-                
-                Text(subtitle)
-                    .font(.system(size: 11))
-                    .foregroundColor(appSettings.secondaryTextColor(for: colorScheme))
-            }
-            
-            Spacer()
-            
-            Image(systemName: "chevron.right")
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundColor(appSettings.secondaryTextColor(for: colorScheme).opacity(0.5))
-        }
-        .padding(.vertical, 10)
-        .padding(.horizontal, 14)
-        .background(appSettings.cardBackgroundColor(for: colorScheme))
-        .cornerRadius(14)
-        .overlay(
-            RoundedRectangle(cornerRadius: 14)
-                .stroke(appSettings.cardBorderColor(for: colorScheme), lineWidth: 1)
-        )
     }
 }

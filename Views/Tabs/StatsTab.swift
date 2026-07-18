@@ -126,6 +126,7 @@ struct StatsTab: View {
                         }
                     }
                     .padding(.top)
+                    .padding(.bottom, 90)
                 }
             }
             .navigationTitle("Stats")
